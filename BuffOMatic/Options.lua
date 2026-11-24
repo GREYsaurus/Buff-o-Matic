@@ -228,20 +228,25 @@ function O.UpdateMinimap()
     if O.minimap then O.minimap:SetShown(not ns.db.minimap.hide) end
 end
 
----------------------------------------------------------------- addon compartment (TOC hooks)
-function BuffOMatic_OnAddonCompartmentClick(_, button)
-    if not ns.enabled then ns.Print(L.NOT_PALADIN) return end
-    onClick(button)
-end
-function BuffOMatic_OnAddonCompartmentEnter(_, frame)
-    if frame then tooltip(frame) end
-end
-function BuffOMatic_OnAddonCompartmentLeave()
-    GameTooltip:Hide()
+---------------------------------------------------------------- addon compartment
+-- Registered at runtime (not via the TOC) so the entry only exists on paladins.
+function O.RegisterCompartment()
+    if O.compartment or not (AddonCompartmentFrame and AddonCompartmentFrame.RegisterAddon) then return end
+    O.compartment = {
+        text = L.TITLE,
+        icon = ICON,
+        notCheckable = true,
+        func = function(_, input) onClick(type(input) == "table" and input.buttonName or "LeftButton") end,
+        funcOnEnter = function(btn) if btn then tooltip(btn) end end,
+        funcOnLeave = function() GameTooltip:Hide() end,
+    }
+    pcall(AddonCompartmentFrame.RegisterAddon, AddonCompartmentFrame, O.compartment)
 end
 
+-- Other classes get nothing: no window, panel, minimap or compartment entry, no chat.
 ns.On("PLAYER_LOGIN", function()
     if not ns.enabled then return end
     O.Register()
     O.CreateMinimap()
+    O.RegisterCompartment()
 end)

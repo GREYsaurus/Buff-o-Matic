@@ -22,6 +22,7 @@ A paladin blessing manager for **WoW Forever** (interface 16001). Click one **Sm
    The result should be `...\AddOns\BuffOMatic\BuffOMatic.toc`.
 2. Restart the game, or `/reload`. Enable **Buff-o-Matic** in the AddOns list on the character screen.
 3. Log in on a paladin. The window appears near the center of the screen; drag it wherever you like.
+   On any other class Buff-o-Matic stays completely hidden: no window, minimap or compartment entry, and no chat messages.
 
 ## Usage
 - **Left-click the big button.** It casts the blessing shown next to it on the player shown. The window always shows exactly what the button will do.
@@ -129,7 +130,7 @@ pip install lupa
 python tests/run_tests.py
 ```
 - `tests/run.lua`: 30 tests of the pure decision engine, thresholds, scheduler, cast state machine, Greater safety, combat guard and PallyPower parser. They cover all 22 scenarios from the spec.
-- `tests/smoke.lua`: loads every addon file in TOC order against a mocked WoW API and simulates a full session (110 checks), including options, the minimap button, ready checks and PallyPower messages.
+- `tests/smoke.lua`: loads every addon file in TOC order against a mocked WoW API and simulates a full session (110 checks, plus an off-class run that checks nothing shows up on other classes), including options, the minimap button, ready checks and PallyPower messages.
 - `tools/make_logo.py` regenerates the logo, icon and banner (needs Pillow).
 - Manual in-game checklist: [TESTING.md](TESTING.md).
 

@@ -200,6 +200,9 @@ Settings = {
     OpenToCategory = function(id) world.settings.opened = id end,
 }
 Minimap = newFrame("Minimap")
+world.compartment = {}
+AddonCompartmentFrame = newFrame("AddonCompartmentFrame")
+function AddonCompartmentFrame:RegisterAddon(data) world.compartment[#world.compartment + 1] = data end
 function FrameMT:GetWidth() return 140 end
 
 ---------------------------------------------------------------- casting simulation
@@ -291,6 +294,25 @@ world.units.party2 = { guid = "Player-1-0003", name = "Vex Shadowstep", class = 
     { spellId = 25291, sourceUnit = "party4", expirationTime = clock + 3000, duration = 3600 } } }
 world.units.party3 = { guid = "Player-1-0004", name = "Ilsa Frostweave", class = "MAGE", role = "DAMAGER", auras = {} }
 world.units.party4 = { guid = "Player-1-0005", name = "Oren Dawnshield", class = "PALADIN", role = "HEALER", auras = {} }
+
+if OFFCLASS then
+    world.units.player.class = "WARRIOR"
+    BuffOMaticDB = {}
+    fire("ADDON_LOADED", "BuffOMatic")
+    fire("PLAYER_LOGIN")
+    fire("PLAYER_ENTERING_WORLD")
+    advance(10)
+    check(namedFrames.BuffOMaticFrame == nil, "no window on other classes")
+    check(namedFrames.BuffOMaticMinimapButton == nil, "no minimap button on other classes")
+    check(#world.compartment == 0, "no compartment entry on other classes")
+    check(world.settings.registered == nil, "no options panel on other classes")
+    check(#printed == 0, "no chat output on other classes: " .. tostring(printed[1]))
+    check(#world.addonSent == 0, "no addon messages on other classes")
+    io.write(string.format("Buff-o-Matic off-class: %d checks, %d failures\n", checks, #failures))
+    for _, f in ipairs(failures) do io.write("  FAIL " .. f .. "\n") end
+    if #failures > 0 then error("off-class test failed") end
+    do return end
+end
 
 BuffOMaticDB = { debug = true }
 fire("ADDON_LOADED", "BuffOMatic")
@@ -514,11 +536,12 @@ check(namedFrames.BuffOMaticMinimapButton ~= nil and namedFrames.BuffOMaticMinim
 slash("minimap off")
 check(not namedFrames.BuffOMaticMinimapButton.shown and ns.db.minimap.hide, "minimap button hidden")
 slash("minimap on")
-check(type(BuffOMatic_OnAddonCompartmentClick) == "function", "addon compartment handler defined")
+check(#world.compartment == 1 and world.compartment[1].text == "Buff-o-Matic", "addon compartment entry registered on a paladin")
 local hiddenBefore = ns.db.hidden
-BuffOMatic_OnAddonCompartmentClick("BuffOMatic", "LeftButton")
+local entry = world.compartment[1]
+entry.func(entry, { buttonName = "LeftButton" })
 check(ns.db.hidden ~= hiddenBefore, "compartment left-click toggles the window")
-BuffOMatic_OnAddonCompartmentClick("BuffOMatic", "LeftButton")
+entry.func(entry, { buttonName = "LeftButton" })
 check((not ns.db.hidden) == (not hiddenBefore), "compartment toggles back")
 
 -- 14b) Attention glow follows missing blessings, never in combat, and can be turned off.

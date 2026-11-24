@@ -303,10 +303,7 @@ ns.On("PLAYER_LOGIN", function()
         ns.db = BuffOMaticDB
     end
     local class = C.UnitClass("player")
-    if class ~= "PALADIN" then
-        ns.Print(L.NOT_PALADIN)
-        return
-    end
+    if class ~= "PALADIN" then return end -- stay completely silent and invisible
     if not C.IsForever() then ns.Print(string.format(L.UNTESTED_CLIENT, tostring(C.Interface()))) end
     ns.enabled = true
     ns.ScanSpells()

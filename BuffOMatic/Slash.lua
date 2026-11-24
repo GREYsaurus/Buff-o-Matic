@@ -112,7 +112,7 @@ local function handler(msg)
     msg = msg or ""
     local cmd, rest = msg:match("^%s*(%S*)%s*(.-)%s*$")
     cmd = (cmd or ""):lower()
-    if not ns.enabled and cmd ~= "" and cmd ~= "help" then p(L.NOT_PALADIN) return end
+    if not ns.enabled then p(L.NOT_PALADIN) return end
 
     if cmd == "" or cmd == "help" then
         for _, line in ipairs(HELP) do p(line) end
