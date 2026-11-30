@@ -11,7 +11,7 @@
 - **Issues:** https://github.com/GREYsaurus/Buff-o-Matic/issues
 - **Logo / avatar:** art/logo_400.png
 - **Banner / description image:** art/banner_1280x400.png
-- **File:** dist/BuffOMatic-1.0.0.zip, game version WoW Forever 1.60.1, release type Release
+- **Files:** published automatically from GitHub tags (see README > Releasing), game version WoW Forever 1.60.1
 
 ## Description
 
@@ -38,6 +38,7 @@ Built specifically for **WoW Forever** (60-minute blessings; Might, Wisdom and K
 - Shows the next target and blessing, plus *why* it was chosen
 - **Missing blessing** count and **shortest timer** for your blessings
 - **Rebuff soon** warning below 5:00, with an optional sound (it plays once, not on repeat)
+- **Attention glow:** the window border pulses red when someone is missing your blessing and gold when one is due for a refresh, and the Smart Bless button glows (never in combat)
 - Optional list of other paladins' expiring blessings
 - Tooltips on every party member: role, priority, your blessing, others' blessings
 
@@ -82,6 +83,7 @@ Otherwise it falls back to single-target blessings.
 WoW Forever hides buff information from addons in combat. Smart cycling therefore works **out of combat** and re-arms the moment combat ends. In combat the button safely does nothing: no "action blocked" errors. Optional per-member buttons (`/bfm buttons on`) let you cast a member's assigned blessing manually in combat.
 
 ### Notes
-- Paladins only. Party first; raids are supported (your subgroup by default, `/bfm raid on` for everyone).
+- Paladins only. On your other characters it stays completely hidden: no window, minimap button or chat messages.
+- Party first; raids are supported (your subgroup by default, `/bfm raid on` for everyone).
 - PallyPower support is read-only: Buff-o-Matic follows PallyPower plans but doesn't publish its own.
 - Open source (MIT): https://github.com/GREYsaurus/Buff-o-Matic. Bug reports are welcome; please include the output of `/bfm diag`.
