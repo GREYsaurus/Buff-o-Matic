@@ -4,3 +4,4 @@ __pycache__/
 art/icon64_preview.png
 .claude/settings.local.json
 dist/
+discord-guide.html

@@ -136,6 +136,8 @@ python tests/run_tests.py
 
 ## Releasing
 Pushing a version tag publishes automatically. `.github/workflows/release.yml` runs the BigWigs packager, which builds the zip (see `.pkgmeta`), uploads it to CurseForge project 1825190 as a WoW Forever file, and creates a GitHub Release. The changelog comes from the commits.
+
+After the release, `.github/workflows/discord.yml` posts it in the Discord's #announcements channel through a webhook (secret `DISCORD_ANNOUNCE_WEBHOOK`, variable `DISCORD_ROLE_ID` for the ping; see the comments in that file). It skips the post when the secret isn't set, and it can be re-run by hand from Actions > Announce on Discord.
 ```
 git tag v1.0.1
 git push origin v1.0.1

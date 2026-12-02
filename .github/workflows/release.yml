@@ -24,3 +24,13 @@ jobs:
           fetch-depth: 0
 
       - uses: BigWigsMods/packager@v2
+
+  # A release made with the workflow's own token doesn't start other workflows,
+  # so the Discord post runs as a second job here.
+  announce:
+    needs: release
+    if: startsWith(github.ref, 'refs/tags/')
+    uses: ./.github/workflows/discord.yml
+    with:
+      tag: ${{ github.ref_name }}
+    secrets: inherit

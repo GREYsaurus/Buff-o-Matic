@@ -13,3 +13,4 @@ ignore:
     - art
     - curseforge
     - dist
+    - discord
