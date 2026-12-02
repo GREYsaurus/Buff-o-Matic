@@ -7,7 +7,7 @@
 -- Once per account, a few seconds after a login on a paladin, the same window opens by itself to
 -- announce the Discord. Closing it in any way (Got it, the x, Escape, Enter) remembers that in
 -- BuffOMaticDB.discordSeen, so it never comes back. It never opens in combat: it waits for combat
--- to end.
+-- to end. With BB's Tour Guide loaded it doesn't open at all: the Tour Guide announces the same server.
 local _, ns = ...
 
 local DS = {}
@@ -196,8 +196,17 @@ end
 
 local waiter
 
+-- BB's Tour Guide (folder BBQuest) announces the same Grey's Addons server, so with it loaded
+-- Buff-o-Matic stays quiet: one pop-up for one server is enough. Nothing is marked as seen, so if
+-- the Tour Guide is removed later, Buff-o-Matic's pop-up shows once then.
+local function TourGuideLoaded()
+    local isLoaded = (C_AddOns and C_AddOns.IsAddOnLoaded) or IsAddOnLoaded
+    return isLoaded and isLoaded("BBQuest") and true or false
+end
+
 local function MaybeAnnounce()
     if not ns.enabled or not ns.db or ns.db.discordSeen then return end
+    if TourGuideLoaded() then return end
     if InCombatLockdown() then
         waiter = waiter or CreateFrame("Frame")
         waiter:SetScript("OnEvent", function(self)

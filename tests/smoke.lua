@@ -316,6 +316,27 @@ if OFFCLASS then
     do return end
 end
 
+if TOURGUIDE then
+    -- BB's Tour Guide announces the same Discord server, so Buff-o-Matic's pop-up stays away
+    C_AddOns = { IsAddOnLoaded = function(name) return name == "BBQuest" end }
+    BuffOMaticDB = {}
+    fire("ADDON_LOADED", "BuffOMatic")
+    fire("PLAYER_LOGIN")
+    fire("PLAYER_ENTERING_WORLD")
+    advance(10)
+    local w = namedFrames.BuffOMaticDiscord
+    check(w == nil or not w.shown, "no Discord pop-up with BB's Tour Guide loaded")
+    check(BuffOMaticDB.discordSeen == nil, "not marked seen, so it can show if the Tour Guide goes")
+    check(ns.UI.discordButton ~= nil, "Discord button still in the title bar")
+    SlashCmdList.BUFFOMATIC("discord")
+    w = namedFrames.BuffOMaticDiscord
+    check(w ~= nil and w.shown, "/bfm discord still opens the link window")
+    io.write(string.format("Buff-o-Matic with Tour Guide: %d checks, %d failures\n", checks, #failures))
+    for _, f in ipairs(failures) do io.write("  FAIL " .. f .. "\n") end
+    if #failures > 0 then error("Tour Guide test failed") end
+    do return end
+end
+
 BuffOMaticDB = { debug = true }
 fire("ADDON_LOADED", "BuffOMatic")
 fire("PLAYER_LOGIN")
