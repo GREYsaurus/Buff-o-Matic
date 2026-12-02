@@ -2,6 +2,12 @@
 
 # Buff-o-Matic
 
+[![Join our Discord](https://img.shields.io/badge/Discord-Join%20our%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/2e2tkJx5k5)
+[![Get it on CurseForge](https://img.shields.io/badge/CurseForge-Buff--o--Matic-F16436?style=for-the-badge&logo=curseforge&logoColor=white)](https://www.curseforge.com/wow/addons/buff-o-matic)
+[![Latest release](https://img.shields.io/github/v/release/GREYsaurus/Buff-o-Matic?style=for-the-badge&label=Latest)](https://github.com/GREYsaurus/Buff-o-Matic/releases/latest)
+
+**Join our Discord: [discord.gg/2e2tkJx5k5](https://discord.gg/2e2tkJx5k5)** for bug reports, ideas, help and release notes. It's the Grey's Addons server, shared with BB's Tour Guide and BB's Hit List. In game: the blurple **Discord** button in the window's title bar, or `/bfm discord`.
+
 A paladin blessing manager for **WoW Forever** (interface 16001). Click one **Smart Bless** button and it buffs the next party member who needs one of *your* blessings. Each time it picks the best blessing that another paladin isn't already providing.
 
 - **One physical click = at most one cast.** Nothing is ever cast automatically.
@@ -107,6 +113,7 @@ The row tooltip shows which source was used. Right-clicking a row also lets you 
 | `/bfm readycheck on\|off` | ready-check reminder (default on) |
 | `/bfm pallypower on\|off`, `/bfm pp` | follow PallyPower assignments (default on); list received plans |
 | `/bfm debug on\|off`, `/bfm diag` | debugging and a full state dump |
+| `/bfm discord` | the Discord invite link, ready to copy |
 
 ## Greater Blessings (optional)
 Off by default, because a Greater Blessing hits **every member of that class** in the group. It is only used when all of these hold:

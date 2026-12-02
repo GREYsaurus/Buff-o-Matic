@@ -118,6 +118,7 @@ end
 
 ---------------------------------------------------------------- API mocks
 GetTime = function() return clock end
+time = function() return 1764000000 + math.floor(clock) end
 GetBuildInfo = function() return "1.60.1", "71037", "Nov 2026", 16001 end
 WOW_PROJECT_ID = 18
 WOW_PROJECT_CAMELOT = 18
@@ -305,6 +306,7 @@ if OFFCLASS then
     check(namedFrames.BuffOMaticFrame == nil, "no window on other classes")
     check(namedFrames.BuffOMaticMinimapButton == nil, "no minimap button on other classes")
     check(#world.compartment == 0, "no compartment entry on other classes")
+    check(namedFrames.BuffOMaticDiscord == nil, "no Discord pop-up on other classes")
     check(world.settings.registered == nil, "no options panel on other classes")
     check(#printed == 0, "no chat output on other classes: " .. tostring(printed[1]))
     check(#world.addonSent == 0, "no addon messages on other classes")
@@ -628,6 +630,24 @@ ns.RequestPallyPower(true)
 check(#world.addonSent == nSent, "no addon messages sent in combat")
 leaveCombat()
 advance(1.2)
+
+---------------------------------------------------------------- discord
+local dw = namedFrames.BuffOMaticDiscord
+check(ns.UI.discordButton ~= nil, "Discord button in the title bar")
+check(dw ~= nil and dw.shown and dw.announce == true, "one-time Discord announcement opened after login")
+check(dw and dw.edit.text == ns.DISCORD, "Discord link in the box")
+check(ns.db.discordSeen == nil, "not marked seen while still open")
+dw.scripts.OnHide(dw) dw:Hide()
+check(ns.db.discordSeen ~= nil, "closing the announcement marks it seen")
+printed = {}
+slash("discord")
+check(dw.shown and rawget(dw, "announce") == nil, "/bfm discord reopens the link window")
+local sawLink = false
+for _, line in ipairs(printed) do if line:find(ns.DISCORD, 1, true) then sawLink = true end end
+check(sawLink, "the link is printed in chat too")
+dw.scripts.OnHide(dw) dw:Hide()
+slash("resetall confirm") advance(0.5)
+check(ns.db.discordSeen ~= nil, "resetall keeps the announcement seen")
 
 ---------------------------------------------------------------- report
 for _, e in ipairs(errors) do failures[#failures + 1] = "runtime: " .. e end

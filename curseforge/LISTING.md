@@ -17,6 +17,10 @@
 
 ![Buff-o-Matic](https://raw.githubusercontent.com/GREYsaurus/Buff-o-Matic/main/art/banner_1280x400.png)
 
+[![Join our Discord](https://img.shields.io/badge/Discord-Join%20our%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/2e2tkJx5k5)
+
+**Join our Discord: [discord.gg/2e2tkJx5k5](https://discord.gg/2e2tkJx5k5)** for bug reports, ideas, help and release notes. In game: the blurple Discord button in the window's title bar, or `/bfm discord`.
+
 **Stop juggling blessings.** Buff-o-Matic gives paladins one **Smart Bless** button. Each click casts the right blessing on the next party member who needs one, and it never steps on another paladin's blessing.
 
 Built specifically for **WoW Forever** (60-minute blessings; Might, Wisdom and Kings; the modern addon API).
@@ -86,4 +90,5 @@ WoW Forever hides buff information from addons in combat. Smart cycling therefor
 - Paladins only. On your other characters it stays completely hidden: no window, minimap button or chat messages.
 - Party first; raids are supported (your subgroup by default, `/bfm raid on` for everyone).
 - PallyPower support is read-only: Buff-o-Matic follows PallyPower plans but doesn't publish its own.
-- Open source (MIT): https://github.com/GREYsaurus/Buff-o-Matic. Bug reports are welcome; please include the output of `/bfm diag`.
+- **Discord:** [discord.gg/2e2tkJx5k5](https://discord.gg/2e2tkJx5k5) is the main place for bug reports, ideas, questions and release notes. For a bug, post in #bug-reports with a screenshot of `/bfm diag`. A comment here or a [GitHub issue](https://github.com/GREYsaurus/Buff-o-Matic/issues) works too.
+- Open source (MIT): https://github.com/GREYsaurus/Buff-o-Matic.

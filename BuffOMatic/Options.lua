@@ -98,6 +98,8 @@ function O.Build()
     local sub = p:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
     sub:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -4)
     sub:SetText(L.OPT_SUBTITLE)
+    local discord = ns.Discord.MakeButton(p, 130, 22, "Join our Discord")
+    discord:SetPoint("TOPRIGHT", p, "TOPLEFT", 580, -16)
 
     local y = -66
     y = header(p, L.OPT_ROTATION, y)

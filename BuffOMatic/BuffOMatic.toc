@@ -31,4 +31,5 @@ UI.lua
 Main.lua
 Sync.lua
 Options.lua
+Discord.lua
 Slash.lua
