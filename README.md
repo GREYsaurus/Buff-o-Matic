@@ -6,7 +6,7 @@
 [![Get it on CurseForge](https://img.shields.io/badge/CurseForge-Buff--o--Matic-F16436?style=for-the-badge&logo=curseforge&logoColor=white)](https://www.curseforge.com/wow/addons/buff-o-matic)
 [![Latest release](https://img.shields.io/github/v/release/GREYsaurus/Buff-o-Matic?style=for-the-badge&label=Latest)](https://github.com/GREYsaurus/Buff-o-Matic/releases/latest)
 
-**Join our Discord: [discord.gg/2e2tkJx5k5](https://discord.gg/2e2tkJx5k5)** for bug reports, ideas, help and release notes. It's the Grey's Addons server, shared with BB's Tour Guide and BB's Hit List. In game: the blurple **Discord** button in the window's title bar, or `/bfm discord`.
+**Join our Discord: [discord.gg/2e2tkJx5k5](https://discord.gg/2e2tkJx5k5)** for bug reports, ideas, help and release notes. It's the Grey's Addons server, shared with BB's Tour Guide, BB's Hit List and Easy Pet Moves. In game: the blurple **Discord** button in the window's title bar, or `/bfm discord`.
 
 A paladin blessing manager for **WoW Forever** (interface 16001). Click one **Smart Bless** button and it buffs the next party member who needs one of *your* blessings. Each time it picks the best blessing that another paladin isn't already providing.
 
