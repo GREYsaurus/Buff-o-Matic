@@ -1,13 +1,8 @@
 -- Buff-o-Matic: "Join our Discord", the Grey's Addons server's invite link, ready to copy.
 --
 -- The game can't open a web page and addons can't write to the clipboard, so the link is shown
--- selected in an edit box: Ctrl+C copies it. It opens from the small Discord button in the
--- window's title bar, from the options panel and from /bfm discord.
---
--- Once per account, a few seconds after a login on a paladin, the same window opens by itself to
--- announce the Discord. Closing it in any way (Got it, the x, Escape, Enter) remembers that in
--- BuffOMaticDB.discordSeen, so it never comes back. It never opens in combat: it waits for combat
--- to end. With BB's Tour Guide loaded it doesn't open at all: the Tour Guide announces the same server.
+-- selected in an edit box: Ctrl+C copies it. It opens only from the button in the options panel:
+-- nothing about the Discord ever opens or prints by itself.
 local _, ns = ...
 
 local DS = {}
@@ -23,10 +18,6 @@ local CHAT_ICON = "Interface\\ChatFrame\\UI-ChatIcon-Chat-Up"
 local HINT = "Bug reports, ideas, help and release notes for Buff-o-Matic, BB's Tour Guide and BB's Hit List. "
     .. "Press Ctrl+C to copy the link, then paste it into your web browser, or into Discord: "
     .. "+ (Add a Server), Join a Server."
-local ANNOUNCE = "Buff-o-Matic has a Discord! It's the Grey's Addons server: report bugs, share ideas, "
-    .. "get help and see release notes first. Press Ctrl+C to copy the link, then paste it into your "
-    .. "web browser, or into Discord: + (Add a Server), Join a Server.\n\nThis shows only once. The link "
-    .. "is always on the Discord button in the window's title bar, and in /bfm discord."
 
 local function FS(parent, size, r, g, b, justify)
     local s = parent:CreateFontString(nil, "OVERLAY")
@@ -162,66 +153,22 @@ local function Create()
     done:SetScript("OnClick", function() f:Hide() end)
     f.done = done
 
-    -- the announcement counts as seen however it's closed
-    f:SetScript("OnHide", function(self)
-        self.edit:ClearFocus()
-        if self.announce then
-            self.announce = nil
-            if ns.db then ns.db.discordSeen = time() end
-        end
-    end)
+    f:SetScript("OnHide", function(self) self.edit:ClearFocus() end)
     f:Hide()
     if UISpecialFrames then table.insert(UISpecialFrames, "BuffOMaticDiscord") end
     return f
 end
 
--- Shows the invite link, selected for Ctrl+C. announce: the one-time announcement.
-function DS.Show(announce)
+-- Shows the invite link, selected for Ctrl+C.
+function DS.Show()
     popup = popup or Create()
-    popup.announce = announce and true or nil
-    popup.hint:SetText(announce and ANNOUNCE or HINT)
-    popup.done.label:SetText(announce and "Got it" or "Close")
+    popup.hint:SetText(HINT)
+    popup.done.label:SetText("Close")
     popup:SetHeight((popup.hint:GetStringHeight() or 40) + 112)
     popup.edit:SetText(ns.DISCORD)
     popup:Show()
     popup:Raise()
     popup.edit:SetFocus()
     popup.edit:HighlightText()
-    -- ...and in chat, for anyone who'd rather click it there or can't use Ctrl+C
-    ns.Print("Our Discord: " .. ns.DISCORD)
     return popup
 end
-
--- The one-time announcement -------------------------------------------------------------------
-
-local waiter
-
--- BB's Tour Guide (folder BBQuest) announces the same Grey's Addons server, so with it loaded
--- Buff-o-Matic stays quiet: one pop-up for one server is enough. Nothing is marked as seen, so if
--- the Tour Guide is removed later, Buff-o-Matic's pop-up shows once then.
-local function TourGuideLoaded()
-    local isLoaded = (C_AddOns and C_AddOns.IsAddOnLoaded) or IsAddOnLoaded
-    return isLoaded and isLoaded("BBQuest") and true or false
-end
-
-local function MaybeAnnounce()
-    if not ns.enabled or not ns.db or ns.db.discordSeen then return end
-    if TourGuideLoaded() then return end
-    if InCombatLockdown() then
-        waiter = waiter or CreateFrame("Frame")
-        waiter:SetScript("OnEvent", function(self)
-            self:UnregisterEvent("PLAYER_REGEN_ENABLED")
-            MaybeAnnounce()
-        end)
-        waiter:RegisterEvent("PLAYER_REGEN_ENABLED")
-        return
-    end
-    DS.Show(true)
-end
-
--- After login, on paladins only; waits a little so the login chatter and other windows settle first.
-ns.On("PLAYER_LOGIN", function()
-    if ns.enabled and ns.db and not ns.db.discordSeen then
-        C_Timer.After(8, function() pcall(MaybeAnnounce) end)
-    end
-end)

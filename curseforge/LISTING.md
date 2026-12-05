@@ -19,7 +19,7 @@
 
 [![Join our Discord](https://img.shields.io/badge/Discord-Join%20our%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/2e2tkJx5k5)
 
-**Join our Discord: [discord.gg/2e2tkJx5k5](https://discord.gg/2e2tkJx5k5)** for bug reports, ideas, help and release notes. In game: the blurple Discord button in the window's title bar, or `/bfm discord`.
+**Join our Discord: [discord.gg/2e2tkJx5k5](https://discord.gg/2e2tkJx5k5)** for bug reports, ideas, help and release notes. In game, the link is in the options panel (`/bfm options`).
 
 **Stop juggling blessings.** Buff-o-Matic gives paladins one **Smart Bless** button. Each click casts the right blessing on the next party member who needs one, and it never steps on another paladin's blessing.
 

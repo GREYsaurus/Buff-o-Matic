@@ -227,9 +227,6 @@ function UI.Create()
     local title = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     title:SetPoint("LEFT", logo, "RIGHT", 4, 0)
     title:SetText(L.TITLE)
-    local discord = ns.Discord.MakeButton(f, 62, 16)
-    discord:SetPoint("TOPRIGHT", -8, -7)
-    UI.discordButton = discord
 
     local btn = ns.SecureButton.CreateMain(f)
     btn:SetPoint("TOPLEFT", 8, -28)

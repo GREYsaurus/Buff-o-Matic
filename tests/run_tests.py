@@ -17,7 +17,7 @@ lua = lupa_lua.LuaRuntime(unpack_returned_tuples=True)
 assert lua.eval("_VERSION") == "Lua 5.1", lua.eval("_VERSION")
 lua.globals().ROOT = root
 failed = False
-for name, flag in (("run.lua", None), ("smoke.lua", None), ("smoke.lua", "OFFCLASS"), ("smoke.lua", "TOURGUIDE")):
+for name, flag in (("run.lua", None), ("smoke.lua", None), ("smoke.lua", "OFFCLASS")):
     # fresh runtime per run: the smoke test installs global WoW API mocks
     lua = lupa_lua.LuaRuntime(unpack_returned_tuples=True)
     lua.globals().ROOT = root

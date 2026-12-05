@@ -61,7 +61,6 @@ local HELP = {
     "/bfm glow on|off  - flash the window when a blessing is missing or due",
     "/bfm readycheck on|off | pallypower on|off | pp  - show PallyPower plans",
     "/bfm debug on|off | diag",
-    "/bfm discord  - bug reports, ideas and help: the Discord invite link",
 }
 
 local function diag()
@@ -205,14 +204,11 @@ local function handler(msg)
         p("position and rotation state reset") changed()
     elseif cmd == "resetall" then
         if rest ~= "confirm" then p("type /bfm resetall confirm to reset ALL settings and assignments") return end
-        local seen = db.discordSeen
         BuffOMaticDB = ns.Settings.Fresh()
-        BuffOMaticDB.discordSeen = seen -- the one-time Discord announcement stays seen
         ns.db = BuffOMaticDB
         ns.UI.ResetPosition()
         p("all settings reset") changed()
     elseif cmd == "options" or cmd == "config" then ns.Options.Open()
-    elseif cmd == "discord" then ns.Discord.Show()
     elseif cmd == "minimap" then
         db.minimap.hide = not onoff(rest, not db.minimap.hide)
         ns.Options.UpdateMinimap()

@@ -316,27 +316,6 @@ if OFFCLASS then
     do return end
 end
 
-if TOURGUIDE then
-    -- BB's Tour Guide announces the same Discord server, so Buff-o-Matic's pop-up stays away
-    C_AddOns = { IsAddOnLoaded = function(name) return name == "BBQuest" end }
-    BuffOMaticDB = {}
-    fire("ADDON_LOADED", "BuffOMatic")
-    fire("PLAYER_LOGIN")
-    fire("PLAYER_ENTERING_WORLD")
-    advance(10)
-    local w = namedFrames.BuffOMaticDiscord
-    check(w == nil or not w.shown, "no Discord pop-up with BB's Tour Guide loaded")
-    check(BuffOMaticDB.discordSeen == nil, "not marked seen, so it can show if the Tour Guide goes")
-    check(ns.UI.discordButton ~= nil, "Discord button still in the title bar")
-    SlashCmdList.BUFFOMATIC("discord")
-    w = namedFrames.BuffOMaticDiscord
-    check(w ~= nil and w.shown, "/bfm discord still opens the link window")
-    io.write(string.format("Buff-o-Matic with Tour Guide: %d checks, %d failures\n", checks, #failures))
-    for _, f in ipairs(failures) do io.write("  FAIL " .. f .. "\n") end
-    if #failures > 0 then error("Tour Guide test failed") end
-    do return end
-end
-
 BuffOMaticDB = { debug = true }
 fire("ADDON_LOADED", "BuffOMatic")
 fire("PLAYER_LOGIN")
@@ -653,22 +632,16 @@ leaveCombat()
 advance(1.2)
 
 ---------------------------------------------------------------- discord
-local dw = namedFrames.BuffOMaticDiscord
-check(ns.UI.discordButton ~= nil, "Discord button in the title bar")
-check(dw ~= nil and dw.shown and dw.announce == true, "one-time Discord announcement opened after login")
-check(dw and dw.edit.text == ns.DISCORD, "Discord link in the box")
-check(ns.db.discordSeen == nil, "not marked seen while still open")
-dw.scripts.OnHide(dw) dw:Hide()
-check(ns.db.discordSeen ~= nil, "closing the announcement marks it seen")
-printed = {}
-slash("discord")
-check(dw.shown and rawget(dw, "announce") == nil, "/bfm discord reopens the link window")
+-- nothing about the Discord opens or prints by itself: only the options panel's button shows the link
+check(namedFrames.BuffOMaticDiscord == nil, "no Discord pop-up after login")
+check(ns.UI.discordButton == nil, "no Discord button in the title bar")
 local sawLink = false
 for _, line in ipairs(printed) do if line:find(ns.DISCORD, 1, true) then sawLink = true end end
-check(sawLink, "the link is printed in chat too")
-dw.scripts.OnHide(dw) dw:Hide()
-slash("resetall confirm") advance(0.5)
-check(ns.db.discordSeen ~= nil, "resetall keeps the announcement seen")
+check(not sawLink, "no Discord link in chat")
+local dw = ns.Discord.Show()
+check(dw.shown and dw.edit.text == ns.DISCORD, "the options panel's button shows the Discord link")
+dw:Hide()
+check(BuffOMaticDB.discordSeen == nil, "nothing about the Discord is saved")
 
 ---------------------------------------------------------------- report
 for _, e in ipairs(errors) do failures[#failures + 1] = "runtime: " .. e end
