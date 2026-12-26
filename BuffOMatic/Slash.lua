@@ -59,6 +59,7 @@ local HELP = {
     "/bfm reset  - reset position and rotation state | resetall confirm - all settings",
     "/bfm options  - open the settings panel | minimap on|off",
     "/bfm glow on|off  - flash the window when a blessing is missing or due",
+    "/bfm autohide on|off  - hide the window when there is nothing to cast",
     "/bfm readycheck on|off | pallypower on|off | pp  - show PallyPower plans",
     "/bfm debug on|off | diag",
 }
@@ -214,6 +215,10 @@ local function handler(msg)
         ns.Options.UpdateMinimap()
         p("minimap button: " .. tostring(not db.minimap.hide))
     elseif cmd == "glow" then db.glow = onoff(rest, db.glow) p("window glow: " .. tostring(db.glow)) changed()
+    elseif cmd == "autohide" then
+        db.autoHide = onoff(rest, db.autoHide)
+        ns.UI.peek = nil
+        p("hide when there is nothing to cast: " .. tostring(db.autoHide)) changed()
     elseif cmd == "readycheck" then db.readyCheck = onoff(rest, db.readyCheck) p("ready check reminder: " .. tostring(db.readyCheck))
     elseif cmd == "pallypower" then
         db.pallyPowerSync = onoff(rest, db.pallyPowerSync)

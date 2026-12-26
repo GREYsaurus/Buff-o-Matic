@@ -67,6 +67,10 @@ Turn on `/bfm debug on` during testing and use `/bfm diag` to dump state.
 - [ ] Minimap button: left-click toggles the window, right-click opens options, and dragging moves it around the minimap. `/bfm minimap off` hides it.
 - [ ] Addon compartment (the minimap addon list): Buff-o-Matic appears and its clicks behave like the minimap button.
 
+**Auto-hide**
+- [ ] `/bfm autohide on` with everyone buffed: the window hides. Cancel a blessing: it comes back.
+- [ ] While auto-hidden, the minimap button opens it and a second click hides it. No "action blocked" errors when entering or leaving combat.
+
 **Attention glow**
 - [ ] With someone unbuffed, the window border pulses red and the Smart Bless button glows. Once everyone is buffed it stops.
 - [ ] Lower the refresh time (`/bfm refresh 59`): the border pulses gold. It never pulses in combat.

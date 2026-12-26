@@ -43,6 +43,7 @@ Built specifically for **WoW Forever** (60-minute blessings; Might, Wisdom and K
 - **Missing blessing** count and **shortest timer** for your blessings
 - **Rebuff soon** warning below 5:00, with an optional sound (it plays once, not on repeat)
 - **Attention glow:** the window border pulses red when someone is missing your blessing and gold when one is due for a refresh, and the Smart Bless button glows (never in combat)
+- **Auto-hide (optional):** hides the window while there is nothing to cast and brings it back when a blessing is needed (`/bfm autohide on`)
 - Optional list of other paladins' expiring blessings
 - Tooltips on every party member: role, priority, your blessing, others' blessings
 

@@ -190,7 +190,10 @@ function ns.Refresh(rosterChanged)
     end
 
     ns.UpdateAlert(now)
-    if ns.UI then ns.UI.Update() end
+    if ns.UI then
+        ns.UI.Update()
+        if not inCombat then ns.UI.UpdateIdle(ns.summary) end
+    end
 end
 
 ---------------------------------------------------------------- summary / alerts
@@ -329,7 +332,10 @@ ns.On("PLAYER_REGEN_DISABLED", function()
         Pr.Apply(ns.mainButton, nil, { inCombat = C.InCombat })
     end
     ns.prepared = nil
-    if ns.UI and ns.enabled then ns.UI.Update() end
+    if ns.UI and ns.enabled then
+        ns.UI.OnCombatStart()
+        ns.UI.Update()
+    end
 end)
 ns.On("SPELLS_CHANGED", function() if ns.enabled then ns.ScanSpells() ns.RequestRefresh() end end)
 ns.On("BAG_UPDATE_DELAYED", function() if ns.enabled then ns.RequestRefresh() end end)

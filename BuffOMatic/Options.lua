@@ -14,6 +14,7 @@ local EFFECTS = {
     showMembers = function() ns.UI.Layout() changed() end,
     showOthers = changed, includeSelf = changed, sticky = changed, raid = changed,
     greaterMode = changed, memberButtons = changed, glow = changed,
+    autoHide = function() ns.UI.peek = nil changed() end,
     pallyPowerSync = function() changed() if ns.db.pallyPowerSync then ns.RequestPallyPower(true) end end,
 }
 
@@ -85,7 +86,7 @@ function O.Build()
     scroll:SetPoint("TOPLEFT", 0, -4)
     scroll:SetPoint("BOTTOMRIGHT", -28, 4)
     local p = CreateFrame("Frame", nil, scroll)
-    p:SetSize(600, 760)
+    p:SetSize(600, 790)
     scroll:SetScrollChild(p)
 
     local logo = p:CreateTexture(nil, "ARTWORK")
@@ -118,7 +119,7 @@ function O.Build()
 
     y = header(p, L.OPT_DISPLAY, y - 6)
     y = checkbox(p, L.OPT_shown, y, function() return not ns.db.hidden end, function(v) ns.UI.SetShown(v) end)
-    for _, k in ipairs({ "locked", "showMembers", "showOthers", "memberButtons" }) do y = checkbox(p, L["OPT_" .. k], y, opt(k)) end
+    for _, k in ipairs({ "autoHide", "locked", "showMembers", "showOthers", "memberButtons" }) do y = checkbox(p, L["OPT_" .. k], y, opt(k)) end
     y = checkbox(p, L.OPT_minimap, y, function() return not ns.db.minimap.hide end,
         function(v) ns.db.minimap.hide = not v O.UpdateMinimap() end)
     y = number(p, L.OPT_scale, y, function() return ns.db.scale or 1 end, function(v)

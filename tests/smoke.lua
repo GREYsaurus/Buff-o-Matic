@@ -564,6 +564,66 @@ do
     fire("UNIT_AURA", "party2", {}) advance(1.2)
 end
 
+-- 14c) Auto-hide: the window goes away while there is nothing to cast.
+do
+    local f = ns.UI.frame
+    local saved = {}
+    local function buff(left)
+        for _, unit in ipairs({ "player", "party1", "party2", "party3", "party4" }) do
+            local u = world.units[unit]
+            saved[unit] = saved[unit] or u.auras
+            -- Vex is pinned to Might by an earlier test
+            u.auras = { { spellId = u.name:find("Vex") and 25291 or 20217, sourceUnit = "player", expirationTime = clock + left, duration = 3600 } }
+        end
+        fire("GROUP_ROSTER_UPDATE") advance(1.2)
+    end
+    buff(3500)
+    check(ns.prepared == nil and f.shown, "off by default: the window stays when everyone is buffed")
+    slash("autohide on") advance(0.5)
+    check(not f.shown and not ns.db.hidden, "auto-hidden when there is nothing to cast")
+    ns.UI.Toggle() advance(2)
+    check(f.shown, "toggle opens an auto-hidden window and it stays open")
+    ns.UI.Toggle()
+    check(not f.shown and not ns.db.hidden, "toggle again goes back to auto-hidden")
+    ns.UI.SetShown(true)
+    world.units.party2.auras = {}
+    fire("UNIT_AURA", "party2", {}) advance(1.2)
+    check(f.shown, "shown when a blessing is missing")
+    buff(3500)
+    check(not f.shown, "hidden again after buffing, also after a manual open")
+    world.units.party2.auras, world.units.party2.inRange = {}, false
+    fire("UNIT_AURA", "party2", {}) advance(1.2)
+    check(ns.prepared == nil and f.shown, "a missing blessing out of range keeps it open")
+    for _, unit in ipairs({ "player", "party1", "party3", "party4" }) do world.units[unit].inRange = false end
+    buff(500)
+    world.units.player.auras[1].expirationTime = clock + 3500 -- self is always in range
+    fire("UNIT_AURA", "player", {}) advance(1.2)
+    check(ns.prepared == nil and not f.shown, "out of range and above the warning time: hidden")
+    advance(220)
+    check(ns.summary.warn and f.shown, "shown once a timer drops below the warning time")
+    for _, unit in ipairs({ "player", "party1", "party2", "party3", "party4" }) do world.units[unit].inRange = nil end
+    buff(3500)
+    enterCombat() ns.UI.Toggle() advance(1.2)
+    check(not f.shown, "never shown or hidden during combat")
+    leaveCombat() advance(1.2)
+    check(f.shown, "a toggle made in combat applies afterwards")
+    ns.UI.Toggle()
+    ns.db.memberButtons = true
+    enterCombat()
+    check(f.shown, "member buttons bring the window back for combat")
+    leaveCombat() advance(1.2)
+    check(not f.shown, "and it hides again afterwards")
+    ns.db.memberButtons = false
+    slash("hide")
+    world.units.party2.auras = {}
+    fire("UNIT_AURA", "party2", {}) advance(1.2)
+    check(not f.shown, "/bfm hide wins over auto-hide")
+    slash("show") slash("autohide off")
+    for unit, a in pairs(saved) do world.units[unit].auras = a end
+    fire("GROUP_ROSTER_UPDATE") advance(1.2)
+    check(f.shown, "/bfm autohide off keeps the window open")
+end
+
 -- 15) PallyPower coordination (read-only).
 check(world.prefix == "PLPWR", "PallyPower prefix registered")
 local sentReq = false

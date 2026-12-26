@@ -523,10 +523,44 @@ function UI.OpenMemberMenu(row)
     if not ok then ns.Debug("menu error", err) ns.Print(L.MENU_UNAVAILABLE) end
 end
 
+---------------------------------------------------------------- visibility
+-- db.hidden: hidden by the user. db.autoHide: also hidden while UI.idle (nothing to cast).
+-- UI.peek: the user opened the window while it was auto-hidden; lasts until the next blessing is due.
+function UI.WantShown()
+    if ns.db.hidden then return false end
+    return not (ns.db.autoHide and UI.idle and not UI.peek)
+end
+
+function UI.ApplyVisibility()
+    if not UI.frame then return end
+    ns.RunOOC("visibility", function()
+        local want = UI.WantShown()
+        if (UI.frame:IsShown() and true or false) ~= want then UI.frame:SetShown(want) end
+    end)
+end
+
+-- Out of combat only: in combat auras are unreadable and the frame is protected, so the
+-- window stays as it was when combat started.
+function UI.UpdateIdle(sum)
+    UI.idle = ns.prepared == nil and #sum.missing == 0 and not sum.warn
+    if not UI.idle then UI.peek = nil end
+    UI.ApplyVisibility()
+end
+
+-- Runs just before the combat lockdown. The per-member buttons are meant for combat, so
+-- an auto-hidden window comes back for them.
+function UI.OnCombatStart()
+    if ns.db.memberButtons and UI.idle then
+        UI.idle = false
+        UI.ApplyVisibility()
+    end
+end
+
 function UI.SetShown(show)
     if not UI.frame then return end
     ns.db.hidden = not show
-    ns.RunOOC("visibility", function() UI.frame:SetShown(show) end)
+    UI.peek = show and UI.idle or nil
+    UI.ApplyVisibility()
 end
 
 function UI.ResetPosition()
@@ -539,7 +573,12 @@ end
 
 function UI.Toggle()
     if not UI.frame then return end
-    UI.SetShown(ns.db.hidden == true)
+    if ns.db.autoHide and UI.peek and UI.idle and not ns.db.hidden then
+        UI.peek = nil -- back to auto-hidden, not hidden for good
+        UI.ApplyVisibility()
+    else
+        UI.SetShown(not UI.WantShown())
+    end
 end
 
 -- Ready-check attention: pulse the border for a few seconds (cosmetic, combat-safe).
