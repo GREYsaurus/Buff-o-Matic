@@ -1,17 +1,6 @@
-"""The #announcements post for a Buff-o-Matic release, as a Discord webhook payload (JSON on stdout).
-
-Used by .github/workflows/discord.yml. Reads the GitHub release as JSON on stdin
-(gh release view --json tagName,publishedAt,body) and writes: the version and date, the role ping,
-"What's new", the CurseForge and GitHub links, and where to report problems.
-
-    python tools/discord_release_post.py --role 123 --bugs 456 --notes notes.txt < release.json
-
---notes: a file with the release's own notes (the tag message after its first line). When it is empty,
-the bullets of the changelog the packager put in the release are used instead.
---role: the Buff-o-Matic role id (pinged; nothing else may be pinged).
---bugs: the #bug-reports channel id (a clickable channel link; plain "#bug-reports" without it).
---curseforge: the CurseForge page, when it differs from the default.
-Discord allows 2000 characters per message: long notes are cut at a whole line and point to the GitHub release.
+"""makes the Discord release post (JSON on stdout) from the GitHub release on stdin. discord.yml runs it
+python tools/discord_release_post.py --role 123 --bugs 456 --notes notes.txt < release.json
+empty notes = the packager's changelog bullets. Discord's limit is 2000 characters, long notes get cut
 """
 import argparse
 import json

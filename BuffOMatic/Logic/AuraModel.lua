@@ -1,11 +1,5 @@
--- turns raw aura entries into what each member is covered by. no WoW API
--- in (from Auras.lua, already checked for secret values):
---   { spellId = number|nil, casterKind = "me"|"other"|"unknown", casterName = string|nil,
---     expirationTime = number|nil, duration = number|nil, unreadable = bool }
--- out:
---   { mine = auraOrNil, others = { [FAMILY] = aura }, unreadable = bool }
---   aura = { family, rank, greater, casterKind, casterName, expirationTime, duration }
--- normal and Greater of a family share one key, they're one buff slot per caster
+-- turns raw auras (from Auras.lua) into { mine = aura, others = { [FAMILY] = aura }, unreadable }. no WoW API
+-- normal and Greater share one key, they're one buff slot per caster
 local _, ns = ...
 local A = {}
 ns.AuraModel = A

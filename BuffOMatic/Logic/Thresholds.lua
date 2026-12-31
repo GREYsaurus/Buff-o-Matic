@@ -1,10 +1,5 @@
--- when to refresh and when to warn. no WoW API
---   refresh when remaining < refreshThreshold (600 s), so exactly 10:00 doesn't count
---   "Rebuff soon" when remaining < warnThreshold (300 s), so exactly 5:00 doesn't warn
--- a blessing that lasts no longer than refreshThreshold would be due again right away (rebuff loop), so for those:
---   refresh = min(refreshThreshold, full * shortRefreshPct)   (default 20%)
---   warn    = min(warnThreshold,    full * shortWarnPct)      (default 10%)
--- everything lasts 60 min on Forever, so that's only a safety net
+-- when to refresh (under 10 min) and warn (under 5 min). no WoW API
+-- short blessings use a percentage instead, else they'd be due again right away. just a safety net, all last 60 min now
 local _, ns = ...
 local T = {}
 ns.Thresholds = T

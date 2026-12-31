@@ -1,6 +1,4 @@
--- offline tests for the decision and scheduler logic, any Lua 5.1:   lua tests/run.lua
--- or with the Python runner (embedded Lua 5.1):   python tests/run_tests.py
--- ROOT (optional global) = path to the repo root (default ".")
+-- offline logic tests: lua tests/run.lua, or python tests/run_tests.py. ROOT = repo root (default ".")
 
 local ROOT = ROOT or "."
 local ADDON = ROOT .. "/BuffOMatic/"

@@ -1,19 +1,6 @@
-# Announces a release in the Discord's #announcements channel, through a channel webhook (no bot).
-#
-# Runs after each release (called from release.yml) and can be re-run by hand:
-#   Actions > "Announce on Discord" > Run workflow > tag, e.g. v1.1.3.
-# The post: the version and date, a ping for the Buff-o-Matic role, "What's new", the CurseForge and GitHub
-# links, and where to report problems. "What's new" is the tag message after its first line
-# (git tag -a v1.1.4 -m "Version 1.1.4" -m "- First change" ...); without one, the packager's changelog bullets.
-# Pre-releases are skipped. A webhook cannot publish to servers that follow the channel: click Publish in Discord.
-#
-# One-time setup:
-#   - repository secret   DISCORD_ANNOUNCE_WEBHOOK = the #announcements webhook URL
-#   - repository variable DISCORD_ROLE_ID          = the Buff-o-Matic role id (pinged)
-# Optional repository variables:
-#   - DISCORD_BUGS_CHANNEL_ID: the #bug-reports channel id, for a clickable channel link
-#   - CURSEFORGE_URL: the CurseForge page, if it isn't https://www.curseforge.com/wow/addons/buff-o-matic
-# Without the secret the workflow skips the post instead of failing.
+# posts a release in Discord's #announcements. re-run: Actions > "Announce on Discord" > tag. pre-releases are skipped
+# needs secret DISCORD_ANNOUNCE_WEBHOOK (skips without it) and variable DISCORD_ROLE_ID
+# optional: DISCORD_BUGS_CHANNEL_ID, CURSEFORGE_URL
 
 name: Announce on Discord
 

@@ -1,10 +1,5 @@
--- the blessing families on WoW Forever (client 1.60.1, interface 16001). no WoW API in here, the offline tests load it
--- sources are in RESEARCH.md. short version:
---   three families at launch (Nov 2026): Might, Wisdom, Kings, each with a Greater (class-wide) version
---   Light, Sanctuary, Salvation (and the beta's "Salvation"/"Mass Salvation"/"Revoke") were removed before launch. left
---   out on purpose so the addon can never pick them
---   single and Greater both last 60 minutes, Greater ones eat a Symbol of Kings (item 21177)
---   spell ids are the Classic ones (Wowhead Forever has them with Forever data)
+-- the blessings on WoW Forever: Might, Wisdom, Kings, each with a Greater version. sources in RESEARCH.md
+-- Light, Sanctuary and Salvation were removed before launch, left out on purpose
 local _, ns = ...
 local B = {}
 ns.Blessings = B
@@ -53,9 +48,8 @@ B.MANA_CLASSES = {
     DRUID = true, HUNTER = true, SHAMAN = true,
 }
 
--- non-paladin effects that don't stack with a family. [spellID] = "FAMILY", counts as "supplied by another source"
--- empty for now: the only claims I found (campfire buffs not stacking with Kings/Might) are from fan guides without
--- spell ids
+-- other effects that don't stack with a family: [spellID] = "FAMILY"
+-- empty for now, the fan guides that claim some give no spell ids
 B.EQUIVALENT_EFFECTS = {}
 
 -- Reverse lookup: spellID -> { family, rank, greater }

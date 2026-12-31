@@ -1,15 +1,5 @@
-"""Generate the Buff-o-Matic logo, in-game icon and CurseForge banner.
-
-Original artwork drawn procedurally (no game assets): a holy-light shield inside a
-golden cog (the "o-Matic" machine), on a royal-blue sunburst.
-
-Usage:  python tools/make_logo.py            (requires Pillow)
-Outputs:
-  BuffOMatic/Media/icon.tga         64x64   in-game icon (TOC IconTexture, window, button)
-  BuffOMatic/Media/logo256.tga      256x256 in-game large logo
-  art/logo_1024.png                 master
-  art/logo_400.png                  CurseForge project avatar
-  art/banner_1280x400.png           CurseForge / GitHub banner
+"""draws the logo, in-game icon and CurseForge banner into BuffOMatic/Media and art/. needs Pillow
+python tools/make_logo.py
 """
 import math
 import os

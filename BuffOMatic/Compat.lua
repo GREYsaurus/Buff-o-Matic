@@ -1,8 +1,5 @@
--- API differences on the WoW Forever client (modern 12.x engine), more in RESEARCH.md
---   C_UnitAuras / C_Spell / C_SpellBook / C_Item exist, the old globals UnitAura, UnitBuff, GetSpellInfo and
---   GetItemCount don't
---   in combat / encounters / instances a return can be "secret", and comparing, testing or doing maths on one is an
---   error. so issecretvalue() comes first, always
+-- WoW Forever API: C_UnitAuras / C_Spell / C_SpellBook / C_Item, the old globals are gone (RESEARCH.md)
+-- careful: returns can be "secret" in combat and instances, using one is an error. issecretvalue() first, always
 local _, ns = ...
 local C = {}
 ns.Compat = C

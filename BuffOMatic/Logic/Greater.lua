@@ -1,10 +1,5 @@
--- is a Greater Blessing safe to cast? it hits everyone of the target's class in the group, so only when:
---   Greater mode is on, the spell is known, there's a Symbol of Kings, and enough mana
---   every member of that class has readable auras and should get the SAME family
---   nobody there has that family from another paladin (it would overwrite it)
---   nobody there is pinned to another family, or excluded (like myself with "include me" off)
---   at least greaterMinTargets of them need it
--- otherwise the caller uses the single one
+-- is a Greater Blessing safe? it hits the whole class, so everyone in it has to be readable and want the SAME family
+-- nobody pinned to another, excluded, or holding it from another paladin. otherwise the single one
 local _, ns = ...
 local G = {}
 ns.Greater = G

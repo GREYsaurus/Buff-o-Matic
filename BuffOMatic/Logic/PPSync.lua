@@ -1,14 +1,4 @@
 -- listens to PallyPower (prefix "PLPWR"), never assigns anyone. no WoW API
--- other paladins' plans count as "planned supply" so Smart Bless picks something else. a plan naming me becomes my default
--- (manual pins win)
--- messages, fields split by single spaces:
---   SELF <12 hex>@<9 class chars>     sender's own class row ('n' = none)
---   ASSIGN <pally> <classIdx> <blessingIdx>
---   MASSIGN <pally> <blessingIdx>      all classes
---   PASSIGN <pally>@<9 class chars>
---   NASSIGN <P> <classIdx> <T> <b>[@...]  per-player override, spaces in names sent as '_'
---   CLEAR [SKIP]                       leader: clear all; otherwise the sender's own plan
---   FREEASSIGN YES|NO ...              sender lets others assign them
 -- careful, paladin names can have spaces ("First Last"), so the patterns are greedy from the right like PallyPower's
 local _, ns = ...
 local PP = {}

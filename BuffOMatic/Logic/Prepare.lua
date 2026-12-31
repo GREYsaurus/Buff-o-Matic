@@ -1,7 +1,5 @@
--- puts the next cast on the secure button. button and api are passed in so tests can fake combat lockdown
---   never touch protected attributes while api.inCombat() is true
---   the UI shows exactly the action last applied (ns.prepared)
---   an action belongs to a GUID. Validate() rejects it if the unit token now points at someone else (party reorder)
+-- puts the next cast on the secure button. never touch protected attributes while api.inCombat()
+-- an action belongs to a GUID, Validate() rejects it if the unit token now points at someone else
 local _, ns = ...
 local Pr = {}
 ns.Prepare = Pr

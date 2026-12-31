@@ -1,6 +1,5 @@
--- loads every file in the .toc into a mocked WoW API and plays a party session (login, clicks, secure casts, aura
--- events, combat lockdown, slot reorder, range failures)
--- the mock isn't the game. this shows my Lua runs, not that the real API behaves like this
+-- loads the addon into a mocked WoW API and plays a party session
+-- only shows my Lua runs, not that the real API behaves like this
 local ROOT = ROOT or "."
 local ADDON_DIR = ROOT .. "/BuffOMatic/"
 

@@ -1,10 +1,5 @@
--- picks who's next, round-robin by GUID. no WoW API
--- order:  array of { guid, castable = bool, block = code|nil } in roster order
--- decisions: [guid] = decision (from Engine)
--- state:  { cursorGUID, cursorIndex, pending = {[guid]={family,untilTime}},
---           backoff = {[guid]=untilTime} }
--- goes through the roster once, starting after the last one buffed. if they left the group it goes on from their old
--- position, so nobody gets skipped. members I can't cast on are passed over without moving the cursor
+-- picks who's next, round-robin by GUID in roster order. no WoW API
+-- if the last one buffed left the group it goes on from their old spot, so nobody gets skipped
 local _, ns = ...
 local S = {}
 ns.Scheduler = S

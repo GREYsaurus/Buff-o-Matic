@@ -1,9 +1,5 @@
 -- tracks one click from button press to buff. no WoW API, the events get passed in
---   OnClick(prepared)         attempt recorded, not a success yet
---   OnSent(spellID, castGUID) attempt tied to the castGUID if the spell's family matches
---   OnSucceeded(castGUID)     success: pending + grace for every affected GUID, the caller moves the scheduler on
---   OnFailed(castGUID)        no moving on. failing again and again gives a temporary backoff
---   ExpireAttempt             a click that never got UNIT_SPELLCAST_SENT counts as failed (out of range, no mana, GCD)
+-- only OnSucceeded counts as a cast. failing over and over gives a short backoff
 local _, ns = ...
 local C = {}
 ns.CastState = C

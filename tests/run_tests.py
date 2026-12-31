@@ -1,9 +1,4 @@
-"""Run the Buff-o-Matic Lua test suite with an embedded Lua 5.1 (WoW's Lua version).
-
-Requires:  pip install lupa
-Usage:     python tests/run_tests.py
-If you have a standalone Lua 5.1 interpreter, `lua tests/run.lua` works too.
-"""
+"""runs the Lua tests in Lua 5.1, needs lupa: python tests/run_tests.py"""
 import os
 import sys
 

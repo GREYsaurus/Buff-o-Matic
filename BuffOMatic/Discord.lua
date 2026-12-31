@@ -1,6 +1,4 @@
--- "Join our Discord", the invite link ready to copy
--- addons can't open a web page or write to the clipboard, so the link sits selected in an edit box for Ctrl+C
--- only opens from the button in the options panel, never by itself
+-- "Join our Discord". addons can't open a web page or use the clipboard, so the link sits in an edit box for Ctrl+C
 local _, ns = ...
 
 local DS = {}

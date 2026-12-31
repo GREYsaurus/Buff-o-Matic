@@ -1,23 +1,7 @@
 -- decides who needs which blessing. no WoW API
--- E.Decide(member, ctx) -> decision
--- member = {
---   guid, name, class, role ("TANK"|"HEALER"|"DAMAGER"|"NONE"),
---   mine = aura|nil,            -- MY blessing on them (one per paladin)
---   others = { [FAM] = aura },  -- blessings from other paladins / equivalent sources
---   unreadable = bool,          -- aura data restricted / secret
---   assigned = FAM|nil,         -- manual pinned assignment
---   ppAssigned = FAM|nil,       -- my PallyPower assignment (manual pin wins)
---   planned = { [FAM] = name }, -- families other paladins plan to supply (PallyPower)
---   priorityOverride = list|nil -- per-player ranked list
--- }
--- ctx = { now, settings, known = { [FAM]=true }, lastCast = { [guid] = {family,time} },
---         classRoleOverrides = table|nil }
--- decision = {
---   status = "CAST" | "HEALTHY" | "SKIP" | "UNKNOWN",
---   family, castKind = "MISSING"|"REFRESH"|"REPLACE", reason = {code=...},
---   skipped = { {family, code, by, remaining} }, remaining, warn, eff, timerUnknown,
---   assignedCoverage = bool  -- true when MY blessing is the intended one (counts for timers)
--- }
+-- member: mine = MY blessing on them, others = everyone else's, assigned = manual pin (beats ppAssigned from PallyPower),
+--   planned = what other paladins plan to supply
+-- decision: status CAST / HEALTHY / SKIP / UNKNOWN, castKind MISSING / REFRESH / REPLACE
 local _, ns = ...
 local E = {}
 ns.Engine = E

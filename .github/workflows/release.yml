@@ -1,7 +1,4 @@
-# Push a tag (e.g. v1.0.1) -> build the addon zip and publish it to
-# CurseForge (project 1825190, from ## X-Curse-Project-ID) and GitHub Releases.
-# Interface 16001 is detected as WoW Forever by the packager.
-# Tags containing "alpha" or "beta" publish as alpha/beta files.
+# push a tag -> build the zip, publish to CurseForge and GitHub. "alpha" or "beta" in the tag publishes as that
 name: Package and release
 
 on:

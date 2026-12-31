@@ -1,11 +1,5 @@
--- the secure buttons. the game does the cast, addon Lua never does
--- main "Smart Bless" button:
---   SecureActionButtonTemplate with type="spell", spell=<name>, unit=<token>
---   attributes only get written out of combat (Prepare.Apply refuses otherwise)
---   a secure state driver clears type/spell/unit when combat starts, so an old action can't fire in there
---   PreClick (out of combat only) checks the unit token is still the same GUID, and prepares again if the party moved
---   useOnKeyDown=false + "LeftButtonUp" = one action per click. without it the client's ActionButtonUseKeyDown CVar makes
---   it act on key down
+-- the secure buttons. the game does the cast. attributes only get written out of combat, a state driver clears them in it
+-- careful: keep useOnKeyDown=false + "LeftButtonUp", else the ActionButtonUseKeyDown CVar makes it act on key down
 local _, ns = ...
 local SB = {}
 ns.SecureButton = SB

@@ -123,9 +123,7 @@ local function mainTooltip(owner)
     GameTooltip:Show()
 end
 
--- attention glow
--- pulsing border plus a glow on Smart Bless while someone is missing a blessing or needs a refresh
--- only textures, so it's fine to toggle in combat too
+-- glow on Smart Bless while someone needs a blessing. only textures, so it's fine in combat
 local function pulse(region, from, to, dur)
     if not region.CreateAnimationGroup then return nil end
     local ag = region:CreateAnimationGroup()
@@ -501,9 +499,7 @@ function UI.Update()
     end
 end
 
--- right-click menu
--- uses MenuUtil (the 12.x engine has it). settings are plain saved variables so this is fine in combat, the button gets
--- prepared again on the next refresh out of combat
+-- right-click menu (MenuUtil). fine in combat, the button gets prepared again after it
 function UI.OpenMemberMenu(row)
     local m = row.member and R.members[row.member]
     if not m then return end
@@ -543,8 +539,7 @@ function UI.OpenMemberMenu(row)
     end
 end
 
--- visibility
--- db.hidden: hidden by the user. db.autoHide: also hidden while UI.idle (nothing to cast)
+-- db.hidden: hidden by the user. db.autoHide: also hidden while there's nothing to cast
 -- UI.peek: opened by hand while auto-hidden, lasts until the next blessing is due
 function UI.WantShown()
     if ns.db.hidden then return false end
