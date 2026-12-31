@@ -1,11 +1,7 @@
--- Buff-o-Matic: secure-button attribute application. Pure apart from the injected button/api,
--- so combat-lockdown behaviour is unit-testable.
---
--- Rules enforced here:
---   * Never touch protected attributes while api.inCombat() is true.
---   * The action shown in the UI is exactly the action last applied (ns.prepared).
---   * A prepared action is bound to a GUID; Validate() rejects it if the unit token
---     now points at someone else (party slot reorder, leave/join).
+-- puts the next cast on the secure button. button and api are passed in so tests can fake combat lockdown
+--   never touch protected attributes while api.inCombat() is true
+--   the UI shows exactly the action last applied (ns.prepared)
+--   an action belongs to a GUID. Validate() rejects it if the unit token now points at someone else (party reorder)
 local _, ns = ...
 local Pr = {}
 ns.Prepare = Pr

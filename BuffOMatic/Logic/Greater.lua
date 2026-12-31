@@ -1,15 +1,10 @@
--- Buff-o-Matic: Greater Blessing safety evaluation. Pure.
---
--- A Greater Blessing hits EVERY member of the target's class in the group/raid. It is only
--- offered when that side effect is provably safe for every affected member:
---   * Greater mode enabled, Greater spell known, Symbol of Kings in bags, mana OK
---   * every same-class member has readable auras and the SAME intended family
---     (mixed roles/specs with different intents -> refuse)
---   * no same-class member has that family from another paladin (would overwrite)
---   * no same-class member is pinned to a different family (protected assignment)
---   * no same-class member is excluded (e.g. yourself with "include me" off)
---   * at least greaterMinTargets members actually need the cast
--- Otherwise the caller falls back to the single-target blessing.
+-- is a Greater Blessing safe to cast? it hits everyone of the target's class in the group, so only when:
+--   Greater mode is on, the spell is known, there's a Symbol of Kings, and enough mana
+--   every member of that class has readable auras and should get the SAME family
+--   nobody there has that family from another paladin (it would overwrite it)
+--   nobody there is pinned to another family, or excluded (like myself with "include me" off)
+--   at least greaterMinTargets of them need it
+-- otherwise the caller uses the single one
 local _, ns = ...
 local G = {}
 ns.Greater = G

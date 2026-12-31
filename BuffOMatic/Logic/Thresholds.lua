@@ -1,14 +1,10 @@
--- Buff-o-Matic: refresh / warning thresholds, including the short-duration policy. Pure.
---
--- Default rules (requested):
---   refresh eligible  when remaining <  refreshThreshold (600 s)  -> 10:00 exactly is NOT eligible
---   "Rebuff soon"     when remaining <  warnThreshold    (300 s)  -> 5:00 exactly does NOT warn
---
--- Short-duration exception: if a blessing's FULL duration is <= refreshThreshold, the literal
--- rule would make a freshly applied buff immediately "due" (a rebuff loop). In that case:
+-- when to refresh and when to warn. no WoW API
+--   refresh when remaining < refreshThreshold (600 s), so exactly 10:00 doesn't count
+--   "Rebuff soon" when remaining < warnThreshold (300 s), so exactly 5:00 doesn't warn
+-- a blessing that lasts no longer than refreshThreshold would be due again right away (rebuff loop), so for those:
 --   refresh = min(refreshThreshold, full * shortRefreshPct)   (default 20%)
 --   warn    = min(warnThreshold,    full * shortWarnPct)      (default 10%)
--- On WoW Forever every blessing lasts 60 min, so this branch is a safety net, not the norm.
+-- everything lasts 60 min on Forever, so that's only a safety net
 local _, ns = ...
 local T = {}
 ns.Thresholds = T

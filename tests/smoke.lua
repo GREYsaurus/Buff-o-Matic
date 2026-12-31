@@ -1,11 +1,10 @@
--- Buff-o-Matic integration smoke test: loads every file listed in the .toc inside a mocked
--- WoW API, then simulates a party session (login, clicks, secure casts, aura events, combat
--- lockdown, slot reorder, range failures). Mock fidelity is limited: it proves the addon's
--- own Lua runs and behaves as designed, NOT that the real client APIs behave like the mock.
+-- loads every file in the .toc into a mocked WoW API and plays a party session (login, clicks, secure casts, aura
+-- events, combat lockdown, slot reorder, range failures)
+-- the mock isn't the game. this shows my Lua runs, not that the real API behaves like this
 local ROOT = ROOT or "."
 local ADDON_DIR = ROOT .. "/BuffOMatic/"
 
----------------------------------------------------------------- world state
+-- world state
 local clock = 1000
 local inCombat = false
 local errors, printed = {}, {}
@@ -26,7 +25,7 @@ for _, id in ipairs({ 19742, 19850, 19852, 19853, 19854 }) do SPELL_NAMES[id] = 
 local NAME_TO_ID = { ["Blessing of Kings"] = 20217, ["Blessing of Might"] = 25291, ["Blessing of Wisdom"] = 25290,
     ["Greater Blessing of Kings"] = 25898, ["Greater Blessing of Might"] = 25916, ["Greater Blessing of Wisdom"] = 25918 }
 
----------------------------------------------------------------- frames
+-- frames
 local eventFrames = {}    -- [event] = { frame, ... }
 local unitEventFrames = {}
 local namedFrames = {}
@@ -66,7 +65,10 @@ function FrameMT:GetPoint() return "CENTER", nil, "CENTER", 0, 0 end
 local function newFrame(name, template)
     local f = setmetatable({ scripts = {}, attrs = {}, shown = true, name = name,
         secure = template and template:find("Secure") ~= nil }, FrameMT)
-    if name then namedFrames[name] = f; _G[name] = f end
+    if name then
+        namedFrames[name] = f
+        _G[name] = f
+    end
     return f
 end
 function FrameMT:CreateTexture() return newFrame() end
@@ -109,14 +111,20 @@ local function advance(sec)
         if not t or t.at > target then break end
         clock = t.at
         table.remove(timers, 1)
-        if t.cancelled then t.every = nil t.fn = function() end end
-        if t.every then t.at = clock + t.every; timers[#timers + 1] = t end
+        if t.cancelled then
+            t.every = nil
+            t.fn = function() end
+        end
+        if t.every then
+            t.at = clock + t.every
+            timers[#timers + 1] = t
+        end
         t.fn()
     end
     clock = target
 end
 
----------------------------------------------------------------- API mocks
+-- API mocks
 GetTime = function() return clock end
 time = function() return 1764000000 + math.floor(clock) end
 GetBuildInfo = function() return "1.60.1", "71037", "Nov 2026", 16001 end
@@ -137,7 +145,10 @@ RAID_CLASS_COLORS = setmetatable({}, { __index = function() return { colorStr = 
 SlashCmdList = {}
 
 local function U(unit) return world.units[unit] end
-UnitGUID = function(unit) local u = U(unit) return u and u.guid end
+UnitGUID = function(unit)
+    local u = U(unit)
+    return u and u.guid
+end
 UnitName = function(unit)
     local u = U(unit)
     if not u then return nil end
@@ -145,21 +156,35 @@ UnitName = function(unit)
     if first then return first, last end
     return u.name, nil
 end
-UnitClass = function(unit) local u = U(unit) return u and u.class, u and u.class end
+UnitClass = function(unit)
+    local u = U(unit)
+    return u and u.class, u and u.class
+end
 UnitIsUnit = function(a, b)
     local ua, ub = U(a), U(b)
     return ua ~= nil and ub ~= nil and ua.guid == ub.guid
 end
 UnitExists = function(unit) return U(unit) ~= nil end
 UnitIsPlayer = function(unit) return U(unit) ~= nil end
-UnitIsConnected = function(unit) local u = U(unit) return u and u.connected ~= false end
-UnitIsDeadOrGhost = function(unit) local u = U(unit) return u and u.dead or false end
+UnitIsConnected = function(unit)
+    local u = U(unit)
+    return u and u.connected ~= false
+end
+UnitIsDeadOrGhost = function(unit)
+    local u = U(unit)
+    return u and u.dead or false
+end
 UnitIsVisible = function(unit) return U(unit) ~= nil end
-UnitGroupRolesAssigned = function(unit) local u = U(unit) return u and u.role or "NONE" end
+UnitGroupRolesAssigned = function(unit)
+    local u = U(unit)
+    return u and u.role or "NONE"
+end
 IsInRaid = function() return false end
 GetNumSubgroupMembers = function()
     local n = 0
-    for i = 1, 4 do if world.units["party" .. i] then n = i end end
+    for i = 1, 4 do
+        if world.units["party" .. i] then n = i end
+    end
     return n
 end
 GetNumGroupMembers = function() return GetNumSubgroupMembers() + 1 end
@@ -179,7 +204,11 @@ C_UnitAuras = {
 C_Spell = {
     GetSpellName = function(id) return SPELL_NAMES[id] end,
     GetSpellTexture = function() return 135995 end,
-    IsSpellInRange = function(_, unit) local u = U(unit) if not u then return nil end return u.inRange ~= false end,
+    IsSpellInRange = function(_, unit)
+        local u = U(unit)
+        if not u then return nil end
+        return u.inRange ~= false
+    end,
     IsSpellUsable = function(id) return world.known[id] == true, world.oom == true end,
 }
 C_Item = { GetItemCount = function() return world.reagents end }
@@ -191,8 +220,14 @@ UnitIsGroupLeader = function(unit) return world.leader == unit end
 UnitIsGroupAssistant = function() return false end
 world.addonSent = {}
 C_ChatInfo = {
-    RegisterAddonMessagePrefix = function(p) world.prefix = p return true end,
-    SendAddonMessage = function(p, msg, ch) world.addonSent[#world.addonSent + 1] = { p, msg, ch } return true end,
+    RegisterAddonMessagePrefix = function(p)
+        world.prefix = p
+        return true
+    end,
+    SendAddonMessage = function(p, msg, ch)
+        world.addonSent[#world.addonSent + 1] = { p, msg, ch }
+        return true
+    end,
 }
 world.settings = {}
 Settings = {
@@ -206,7 +241,7 @@ AddonCompartmentFrame = newFrame("AddonCompartmentFrame")
 function AddonCompartmentFrame:RegisterAddon(data) world.compartment[#world.compartment + 1] = data end
 function FrameMT:GetWidth() return 140 end
 
----------------------------------------------------------------- casting simulation
+-- casting simulation
 local castSeq = 0
 local function applyAura(unit, spellId, delay)
     local function doIt()
@@ -222,7 +257,11 @@ local function applyAura(unit, spellId, delay)
         u.auras = keep
         fire("UNIT_AURA", unit, {})
     end
-    if delay and delay > 0 then C_Timer.After(delay, doIt) else doIt() end
+    if delay and delay > 0 then
+        C_Timer.After(delay, doIt)
+    else
+        doIt()
+    end
 end
 
 -- Simulates the secure handler: PreClick, then the attributes decide the cast.
@@ -257,7 +296,9 @@ local function enterCombat()
     inCombat = true
     for _, sd in ipairs(stateDrivers) do   -- emulate the secure _onstate snippet
         sd.frame.inSnippet = true
-        sd.frame:SetAttribute("type", nil); sd.frame:SetAttribute("spell", nil); sd.frame:SetAttribute("unit", nil)
+        sd.frame:SetAttribute("type", nil)
+        sd.frame:SetAttribute("spell", nil)
+        sd.frame:SetAttribute("unit", nil)
         sd.frame.inSnippet = false
     end
 end
@@ -266,7 +307,7 @@ local function leaveCombat()
     fire("PLAYER_REGEN_ENABLED")
 end
 
----------------------------------------------------------------- load addon
+-- load addon
 local ns = {}
 local toc = io.open(ADDON_DIR .. "BuffOMatic.toc"):read("*a")
 for line in toc:gmatch("[^\r\n]+") do
@@ -278,14 +319,14 @@ for line in toc:gmatch("[^\r\n]+") do
     end
 end
 
----------------------------------------------------------------- assertions
+-- assertions
 local checks, failures = 0, {}
 local function check(cond, msg)
     checks = checks + 1
     if not cond then failures[#failures + 1] = msg end
 end
 
----------------------------------------------------------------- scenario
+-- scenario
 for _, id in ipairs({ 20217, 19740, 19834, 19835, 19836, 19837, 19838, 25291, 19742, 19850, 19852, 19853, 19854, 25290 }) do
     world.known[id] = true
 end
@@ -362,7 +403,10 @@ advance(30)
 check((world.sounds or 0) == 1, "sound rate-limited")
 
 -- 3) Refresh cycle: rebuff everyone, warning clears.
-for i = 1, 5 do click(btn) advance(1.2) end
+for i = 1, 5 do
+    click(btn)
+    advance(1.2)
+end
 check(not ns.summary.warn, "warning reset after rebuffing")
 
 -- 4) Combat: no protected changes, smart button inert, UI says so.
@@ -391,7 +435,9 @@ check(r == "cast", "cast after reorder")
 check(name ~= nil, "someone was buffed after reorder")
 -- the cast target must be a member that actually needed a buff, under its real GUID
 local castUnitGUID
-for tok, u in pairs(world.units) do if u.name == name then castUnitGUID = u.guid end end
+for tok, u in pairs(world.units) do
+    if u.name == name then castUnitGUID = u.guid end
+end
 check(castUnitGUID ~= nil, "cast target resolved to a real member")
 advance(1.2)
 
@@ -440,11 +486,14 @@ for _, c in ipairs({ "help", "diag", "table", "assign Vex Shadowstep might", "ro
 end
 
 -- 10) Greater mode with reagents: two warriors, safe -> Greater offered for the class.
-world.known[25916] = true; world.known[25898] = true
+world.known[25916] = true
+world.known[25898] = true
 fire("SPELLS_CHANGED")
 world.reagents = 10
 world.units.party3 = { guid = "Player-1-0006", name = "Durn Axebreaker", class = "WARRIOR", role = "DAMAGER", auras = {} }
-for _, u in pairs(world.units) do if u.name == "Brann Ironwall" then u.role = "DAMAGER" end end
+for _, u in pairs(world.units) do
+    if u.name == "Brann Ironwall" then u.role = "DAMAGER" end
+end
 for tok, u in pairs(world.units) do u.auras = {} end
 slash("prio Brann Ironwall auto")
 slash("greater on")
@@ -452,8 +501,12 @@ fire("GROUP_ROSTER_UPDATE")
 advance(1)
 local foundGreater = false
 for i = 1, 6 do
-    if ns.prepared and ns.prepared.greater then foundGreater = true break end
-    click(btn) advance(1.2)
+    if ns.prepared and ns.prepared.greater then
+        foundGreater = true
+        break
+    end
+    click(btn)
+    advance(1.2)
 end
 check(foundGreater, "greater blessing offered for two same-intent warriors; why=" .. tostring(ns.greaterWhy) .. " prepared=" .. tostring(ns.prepared and ns.prepared.family) .. " " .. tostring(ns.prepared and ns.prepared.unit))
 
@@ -461,20 +514,25 @@ check(foundGreater, "greater blessing offered for two same-intent warriors; why=
 slash("greater off")
 local selfGUID = world.units.player.guid
 local function selfMember() return ns.Roster.members[selfGUID] end
-fire("GROUP_ROSTER_UPDATE") advance(0.5)
+fire("GROUP_ROSTER_UPDATE")
+advance(0.5)
 check(selfMember().roleSource == "NONE", "no role source without group role or spec API: " .. tostring(selfMember().role) .. "/" .. tostring(selfMember().roleSource))
 C_SpecializationInfo = {
     GetSpecialization = function() return 1 end,
     GetSpecializationInfo = function() return 65, "Holy", "", 0, "HEALER" end,
 }
-fire("PLAYER_SPECIALIZATION_CHANGED") advance(0.5)
+fire("PLAYER_SPECIALIZATION_CHANGED")
+advance(0.5)
 check(selfMember().role == "HEALER" and selfMember().roleSource == "SPEC", "own spec role used when no party role")
 world.units.player.role = "TANK"
-fire("PLAYER_ROLES_ASSIGNED") advance(0.5)
+fire("PLAYER_ROLES_ASSIGNED")
+advance(0.5)
 check(selfMember().role == "TANK" and selfMember().roleSource == "GROUP", "party role icon wins over spec")
-slash("role me dps") advance(0.5)
+slash("role me dps")
+advance(0.5)
 check(selfMember().role == "DAMAGER" and selfMember().roleSource == "MANUAL", "/bfm role me sets your own role")
-slash("role me auto") advance(0.5)
+slash("role me auto")
+advance(0.5)
 check(selfMember().roleSource == "GROUP", "/bfm role me auto clears override")
 world.units.player.role = "NONE"
 
@@ -483,12 +541,23 @@ local menuItems = {}
 local function node()
     local n = {}
     function n:CreateTitle(t) end
-    function n:CreateButton(t) local c = node(); menuItems[t] = c; c.items = {}; return c end
-    function n:CreateRadio(t, isSel, setSel) self.items = self.items or {}; self.items[t] = { isSel = isSel, set = setSel } end
+    function n:CreateButton(t)
+        local c = node()
+        menuItems[t] = c
+        c.items = {}
+        return c
+    end
+    function n:CreateRadio(t, isSel, setSel)
+        self.items = self.items or {}
+        self.items[t] = { isSel = isSel, set = setSel }
+    end
     function n:CreateCheckbox(t, isSel, setSel) menuItems[t] = { isSel = isSel, set = setSel } end
     return n
 end
-MenuUtil = { CreateContextMenu = function(owner, gen) local root = node(); gen(owner, root) end }
+MenuUtil = { CreateContextMenu = function(owner, gen)
+    local root = node()
+    gen(owner, root)
+end }
 local row
 for i = 1, 10 do
     local r = namedFrames["BuffOMaticRow" .. i]
@@ -504,14 +573,19 @@ if row then
     target = ns.Roster.members[row.member]
     check(target.role == "HEALER" and target.roleSource == "MANUAL", "menu sets role")
     check(menuItems.Role.items.Healer.isSel(), "menu radio reflects role")
-    menuItems.Blessing.items.Kings.set() advance(0.5)
+    menuItems.Blessing.items.Kings.set()
+    advance(0.5)
     check(ns.Roster.members[row.member].assigned == "KINGS", "menu pins blessing")
-    menuItems.Blessing.items.Automatic.set() menuItems.Role.items.Automatic.set() advance(0.5)
+    menuItems.Blessing.items.Automatic.set()
+    menuItems.Role.items.Automatic.set()
+    advance(0.5)
     check(ns.Roster.members[row.member].assigned == nil and ns.Roster.members[row.member].roleSource ~= "MANUAL", "menu resets to automatic")
     -- right click never carries a secure cast; left click only when member buttons on
-    slash("buttons on") advance(1.2)
+    slash("buttons on")
+    advance(1.2)
     check(row.attrs.type == nil and row.attrs.type1 == "spell", "row cast bound to left click only")
-    slash("buttons off") advance(1.2)
+    slash("buttons off")
+    advance(1.2)
     check(row.attrs.type1 == nil, "row cast cleared when member buttons off")
 end
 
@@ -519,7 +593,9 @@ end
 printed = {}
 slash("help")
 local sawEscaped = false
-for _, line in ipairs(printed) do if line:find("tank||healer", 1, true) then sawEscaped = true end end
+for _, line in ipairs(printed) do
+    if line:find("tank||healer", 1, true) then sawEscaped = true end
+end
 check(sawEscaped, "help text escapes pipes")
 
 -- 14) Keybinding, options panel, minimap/compartment.
@@ -551,17 +627,23 @@ do
     local u = world.units.party2
     local saved = u.auras
     u.auras = {}
-    fire("UNIT_AURA", "party2", {}) advance(1.2)
+    fire("UNIT_AURA", "party2", {})
+    advance(1.2)
     check(ns.UI.glowing and ns.UI.glow.shown, "glow on when a blessing drops")
-    enterCombat() advance(1.2)
+    enterCombat()
+    advance(1.2)
     check(not ns.UI.glow.shown, "no glow in combat")
-    leaveCombat() advance(1.2)
+    leaveCombat()
+    advance(1.2)
     check(ns.UI.glow.shown, "glow back after combat")
-    slash("glow off") advance(1.2)
+    slash("glow off")
+    advance(1.2)
     check(not ns.UI.glow.shown and not ns.UI.buttonGlow.shown, "/bfm glow off hides it")
-    slash("glow on") advance(1.2)
+    slash("glow on")
+    advance(1.2)
     u.auras = saved
-    fire("UNIT_AURA", "party2", {}) advance(1.2)
+    fire("UNIT_AURA", "party2", {})
+    advance(1.2)
 end
 
 -- 14c) Auto-hide: the window goes away while there is nothing to cast.
@@ -575,62 +657,80 @@ do
             -- Vex is pinned to Might by an earlier test
             u.auras = { { spellId = u.name:find("Vex") and 25291 or 20217, sourceUnit = "player", expirationTime = clock + left, duration = 3600 } }
         end
-        fire("GROUP_ROSTER_UPDATE") advance(1.2)
+        fire("GROUP_ROSTER_UPDATE")
+        advance(1.2)
     end
     buff(3500)
     check(ns.prepared == nil and f.shown, "off by default: the window stays when everyone is buffed")
-    slash("autohide on") advance(0.5)
+    slash("autohide on")
+    advance(0.5)
     check(not f.shown and not ns.db.hidden, "auto-hidden when there is nothing to cast")
-    ns.UI.Toggle() advance(2)
+    ns.UI.Toggle()
+    advance(2)
     check(f.shown, "toggle opens an auto-hidden window and it stays open")
     ns.UI.Toggle()
     check(not f.shown and not ns.db.hidden, "toggle again goes back to auto-hidden")
     ns.UI.SetShown(true)
     world.units.party2.auras = {}
-    fire("UNIT_AURA", "party2", {}) advance(1.2)
+    fire("UNIT_AURA", "party2", {})
+    advance(1.2)
     check(f.shown, "shown when a blessing is missing")
     buff(3500)
     check(not f.shown, "hidden again after buffing, also after a manual open")
     world.units.party2.auras, world.units.party2.inRange = {}, false
-    fire("UNIT_AURA", "party2", {}) advance(1.2)
+    fire("UNIT_AURA", "party2", {})
+    advance(1.2)
     check(ns.prepared == nil and f.shown, "a missing blessing out of range keeps it open")
     for _, unit in ipairs({ "player", "party1", "party3", "party4" }) do world.units[unit].inRange = false end
     buff(500)
     world.units.player.auras[1].expirationTime = clock + 3500 -- self is always in range
-    fire("UNIT_AURA", "player", {}) advance(1.2)
+    fire("UNIT_AURA", "player", {})
+    advance(1.2)
     check(ns.prepared == nil and not f.shown, "out of range and above the warning time: hidden")
     advance(220)
     check(ns.summary.warn and f.shown, "shown once a timer drops below the warning time")
     for _, unit in ipairs({ "player", "party1", "party2", "party3", "party4" }) do world.units[unit].inRange = nil end
     buff(3500)
-    enterCombat() ns.UI.Toggle() advance(1.2)
+    enterCombat()
+    ns.UI.Toggle()
+    advance(1.2)
     check(not f.shown, "never shown or hidden during combat")
-    leaveCombat() advance(1.2)
+    leaveCombat()
+    advance(1.2)
     check(f.shown, "a toggle made in combat applies afterwards")
     ns.UI.Toggle()
     ns.db.memberButtons = true
     enterCombat()
     check(f.shown, "member buttons bring the window back for combat")
-    leaveCombat() advance(1.2)
+    leaveCombat()
+    advance(1.2)
     check(not f.shown, "and it hides again afterwards")
     ns.db.memberButtons = false
     slash("hide")
     world.units.party2.auras = {}
-    fire("UNIT_AURA", "party2", {}) advance(1.2)
+    fire("UNIT_AURA", "party2", {})
+    advance(1.2)
     check(not f.shown, "/bfm hide wins over auto-hide")
-    slash("show") slash("autohide off")
+    slash("show")
+    slash("autohide off")
     for unit, a in pairs(saved) do world.units[unit].auras = a end
-    fire("GROUP_ROSTER_UPDATE") advance(1.2)
+    fire("GROUP_ROSTER_UPDATE")
+    advance(1.2)
     check(f.shown, "/bfm autohide off keeps the window open")
 end
 
 -- 15) PallyPower coordination (read-only).
 check(world.prefix == "PLPWR", "PallyPower prefix registered")
 local sentReq = false
-for _, m in ipairs(world.addonSent) do if m[1] == "PLPWR" and m[2] == "REQ" then sentReq = true end end
+for _, m in ipairs(world.addonSent) do
+    if m[1] == "PLPWR" and m[2] == "REQ" then sentReq = true end
+end
 check(sentReq, "asked PallyPower users for their plans")
 for _, m in ipairs(world.addonSent) do check(m[2] == "REQ", "only REQ is ever sent: " .. tostring(m[2])) end
-local function pp(msg, sender) fire("CHAT_MSG_ADDON", "PLPWR", msg, "PARTY", sender) advance(0.5) end
+local function pp(msg, sender)
+    fire("CHAT_MSG_ADDON", "PLPWR", msg, "PARTY", sender)
+    advance(0.5)
+end
 -- Known party, everyone already carrying my blessing.
 local function mine(id) return { spellId = id, sourceUnit = "player", expirationTime = clock + 3500, duration = 3600 } end
 world.units.player = { guid = "Player-1-0001", name = "Lumen Brightforge", class = "PALADIN", role = "NONE", auras = { mine(20217) } }
@@ -638,18 +738,22 @@ world.units.party1 = { guid = "Player-1-0002", name = "Brann Ironwall", class = 
 world.units.party2 = { guid = "Player-1-0003", name = "Vex Shadowstep", class = "ROGUE", role = "DAMAGER", auras = { mine(20217) } }
 world.units.party3 = { guid = "Player-1-0004", name = "Ilsa Frostweave", class = "MAGE", role = "DAMAGER", auras = { mine(20217) } }
 world.units.party4 = { guid = "Player-1-0005", name = "Oren Dawnshield", class = "PALADIN", role = "HEALER", auras = { mine(25290) } }
-fire("GROUP_ROSTER_UPDATE") advance(1.2)
+fire("GROUP_ROSTER_UPDATE")
+advance(1.2)
 local function dec(unit) return ns.decisions[world.units[unit].guid] end
 -- Oren plans Kings for mages. I already hold Kings on Ilsa: keep it (no churn).
 pp("ASSIGN Oren Dawnshield 7 3", "Oren Dawnshield")
 check(dec("party3").family == "KINGS" and dec("party3").status == "HEALTHY", "keep my existing blessing despite plan")
 -- My Kings on Ilsa drops off: now Kings is Oren's job, so I pick Wisdom.
 world.units.party3.auras = {}
-fire("UNIT_AURA", "party3", {}) advance(0.5)
+fire("UNIT_AURA", "party3", {})
+advance(0.5)
 local d3 = dec("party3")
 check(d3.family == "WISDOM", "planned Kings left to Oren; Wisdom chosen: " .. tostring(d3.family))
 local sawPlanned = false
-for _, sk in ipairs(d3.skipped) do if sk.code == "PLANNED_BY" and sk.by == "Oren Dawnshield" then sawPlanned = true end end
+for _, sk in ipairs(d3.skipped) do
+    if sk.code == "PLANNED_BY" and sk.by == "Oren Dawnshield" then sawPlanned = true end
+end
 check(sawPlanned, "skip reason names the planning paladin")
 check(ns.UI.SkipText({ code = "PLANNED_BY", family = "KINGS", by = "Oren Dawnshield" }):find("Oren", 1, true) ~= nil, "planned skip text")
 -- A non-leader can't rewrite Oren's plan.
@@ -659,29 +763,39 @@ check(dec("party3").family == "WISDOM", "non-leader assignment for another palad
 world.leader = "party4"
 pp("NASSIGN Lumen_Brightforge 1 Brann_Ironwall 2", "Oren Dawnshield")
 check(dec("party1").family == "MIGHT" and dec("party1").reason.code == "PP_ASSIGNED", "my PallyPower assignment followed")
-slash("assign Brann kings") advance(0.5)
+slash("assign Brann kings")
+advance(0.5)
 check(dec("party1").family == "KINGS" and dec("party1").reason.code == "ASSIGNED", "manual pin beats PallyPower")
-slash("assign Brann auto") advance(0.5)
+slash("assign Brann auto")
+advance(0.5)
 -- Ready check: Ilsa is missing a blessing.
 printed = {}
-fire("READY_CHECK", "Oren Dawnshield", 30) advance(0.5)
+fire("READY_CHECK", "Oren Dawnshield", 30)
+advance(0.5)
 local sawReady = false
-for _, line in ipairs(printed) do if line:find("Ready check", 1, true) and line:find("Ilsa Frostweave", 1, true) then sawReady = true end end
+for _, line in ipairs(printed) do
+    if line:find("Ready check", 1, true) and line:find("Ilsa Frostweave", 1, true) then sawReady = true end
+end
 check(sawReady, "ready check names members missing a blessing")
 ns.db.readyCheck = false
 printed = {}
-fire("READY_CHECK", "Oren Dawnshield", 30) advance(0.5)
+fire("READY_CHECK", "Oren Dawnshield", 30)
+advance(0.5)
 local quiet = true
-for _, line in ipairs(printed) do if line:find("Ready check", 1, true) then quiet = false end end
+for _, line in ipairs(printed) do
+    if line:find("Ready check", 1, true) then quiet = false end
+end
 check(quiet, "ready check reminder can be turned off")
 ns.db.readyCheck = true
 -- Leader CLEAR wipes plans; sync off ignores them entirely.
 pp("CLEAR", "Oren Dawnshield")
 check(dec("party3").family == "KINGS" and dec("party1").reason.code ~= "PP_ASSIGNED", "CLEAR removes plans")
 pp("ASSIGN Oren Dawnshield 7 3", "Oren Dawnshield")
-slash("pallypower off") advance(0.5)
+slash("pallypower off")
+advance(0.5)
 check(dec("party3").family == "KINGS", "sync off ignores PallyPower plans")
-slash("pallypower on") advance(0.5)
+slash("pallypower on")
+advance(0.5)
 check(dec("party3").family == "WISDOM", "sync back on")
 -- Combat: plans keep applying; nothing is ever sent in combat.
 local nSent = #world.addonSent
@@ -691,19 +805,21 @@ check(#world.addonSent == nSent, "no addon messages sent in combat")
 leaveCombat()
 advance(1.2)
 
----------------------------------------------------------------- discord
+-- discord
 -- nothing about the Discord opens or prints by itself: only the options panel's button shows the link
 check(namedFrames.BuffOMaticDiscord == nil, "no Discord pop-up after login")
 check(ns.UI.discordButton == nil, "no Discord button in the title bar")
 local sawLink = false
-for _, line in ipairs(printed) do if line:find(ns.DISCORD, 1, true) then sawLink = true end end
+for _, line in ipairs(printed) do
+    if line:find(ns.DISCORD, 1, true) then sawLink = true end
+end
 check(not sawLink, "no Discord link in chat")
 local dw = ns.Discord.Show()
 check(dw.shown and dw.edit.text == ns.DISCORD, "the options panel's button shows the Discord link")
 dw:Hide()
 check(BuffOMaticDB.discordSeen == nil, "nothing about the Discord is saved")
 
----------------------------------------------------------------- report
+-- report
 for _, e in ipairs(errors) do failures[#failures + 1] = "runtime: " .. e end
 io.write(string.format("Buff-o-Matic smoke: %d checks, %d failures\n", checks, #failures))
 for _, f in ipairs(failures) do io.write("  FAIL " .. f .. "\n") end

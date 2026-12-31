@@ -1,11 +1,7 @@
--- Buff-o-Matic: read-only PallyPower coordination. Pure (no WoW API calls).
---
--- PallyPower (prefix "PLPWR") broadcasts which paladin covers which class (Greater
--- assignments, which fall back to normal blessings on Forever) plus per-player overrides.
--- We only LISTEN: other paladins' plans become "planned supply" so Smart Bless picks a
--- different blessing; plans naming me become a default assignment (manual pins win).
---
--- Wire formats handled (fields separated by single spaces):
+-- listens to PallyPower (prefix "PLPWR"), never assigns anyone. no WoW API
+-- other paladins' plans count as "planned supply" so Smart Bless picks something else. a plan naming me becomes my default
+-- (manual pins win)
+-- messages, fields split by single spaces:
 --   SELF <12 hex>@<9 class chars>     sender's own class row ('n' = none)
 --   ASSIGN <pally> <classIdx> <blessingIdx>
 --   MASSIGN <pally> <blessingIdx>      all classes
@@ -13,8 +9,7 @@
 --   NASSIGN <P> <classIdx> <T> <b>[@...]  per-player override, spaces in names sent as '_'
 --   CLEAR [SKIP]                       leader: clear all; otherwise the sender's own plan
 --   FREEASSIGN YES|NO ...              sender lets others assign them
--- Paladin names may contain spaces (Forever "First Last"); patterns are greedy from the
--- right, like PallyPower's own parser.
+-- careful, paladin names can have spaces ("First Last"), so the patterns are greedy from the right like PallyPower's
 local _, ns = ...
 local PP = {}
 ns.PPSync = PP
@@ -63,7 +58,10 @@ function PP.Parse(st, msg, sender, isLeader, norm)
     if msg == "REQ" then return false end
 
     local row = msg:match("^SELF %S*@(%S+)$")
-    if row then setRow(st, sender, row) return true end
+    if row then
+        setRow(st, sender, row)
+        return true
+    end
 
     local pally, rowP = msg:match("^PASSIGN (.+)@(%S+)$")
     if pally then

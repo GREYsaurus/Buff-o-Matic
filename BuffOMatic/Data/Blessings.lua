@@ -1,15 +1,10 @@
--- Buff-o-Matic: blessing-family definitions for WoW Forever (client 1.60.1, interface 16001).
--- Pure data + pure helpers: no WoW API calls here (loaded by the offline test runner).
---
--- Sources and verification status: see RESEARCH.md. Summary:
---   * Forever (launch, Nov 2026) has exactly three maintenance blessing families:
---     Might, Wisdom, Kings - each with a Greater (class-wide) version.
---   * Blessing of Light, Sanctuary, Salvation (and Forever beta's "Salvation"/"Mass
---     Salvation"/"Revoke") were removed before launch. They are deliberately NOT listed,
---     so the addon can never select them.
---   * Single and Greater blessings both last 60 minutes on Forever.
---   * Greater blessings consume Symbol of Kings (item 21177).
---   * Forever kept the Classic spell IDs (Wowhead Forever serves them with Forever data).
+-- the blessing families on WoW Forever (client 1.60.1, interface 16001). no WoW API in here, the offline tests load it
+-- sources are in RESEARCH.md. short version:
+--   three families at launch (Nov 2026): Might, Wisdom, Kings, each with a Greater (class-wide) version
+--   Light, Sanctuary, Salvation (and the beta's "Salvation"/"Mass Salvation"/"Revoke") were removed before launch. left
+--   out on purpose so the addon can never pick them
+--   single and Greater both last 60 minutes, Greater ones eat a Symbol of Kings (item 21177)
+--   spell ids are the Classic ones (Wowhead Forever has them with Forever data)
 local _, ns = ...
 local B = {}
 ns.Blessings = B
@@ -58,10 +53,9 @@ B.MANA_CLASSES = {
     DRUID = true, HUNTER = true, SHAMAN = true,
 }
 
--- Non-paladin effects that are mutually exclusive with / redundant to a family.
--- Empty by default: the only claims found (e.g. Forever campfire buffs not stacking with
--- Kings/Might) come from fan guides without spell IDs, so nothing is asserted here.
--- Format: [spellID] = "FAMILY". Such auras are treated as "supplied by another source".
+-- non-paladin effects that don't stack with a family. [spellID] = "FAMILY", counts as "supplied by another source"
+-- empty for now: the only claims I found (campfire buffs not stacking with Kings/Might) are from fan guides without
+-- spell ids
 B.EQUIVALENT_EFFECTS = {}
 
 -- Reverse lookup: spellID -> { family, rank, greater }

@@ -1,6 +1,5 @@
--- Buff-o-Matic: compact movable window, status text, member rows, tooltips.
--- Layout/show/hide/move of this window (it contains secure buttons) is protected, so it only
--- happens out of combat; in combat only text is updated.
+-- the window: status text, member rows, tooltips
+-- it has secure buttons in it, so layout, show, hide and move only work out of combat. in combat only text changes
 local _, ns = ...
 local UI = {}
 ns.UI = UI
@@ -25,7 +24,7 @@ end
 
 local function fam(f) return ns.FamilyName(f) end
 
----------------------------------------------------------------- reason formatting
+-- reason formatting
 function UI.ReasonText(d)
     if not d or not d.reason then return "" end
     local code = d.reason.code
@@ -39,11 +38,14 @@ end
 
 function UI.SkipText(sk)
     local by = sk.by or (sk.external and L.UNKNOWN_SOURCE) or L.UNKNOWN_PALADIN
-    if sk.code == "SUPPLIED_BY" then return string.format(L.S_SUPPLIED_BY, fam(sk.family), by)
+    if sk.code == "SUPPLIED_BY" then
+        return string.format(L.S_SUPPLIED_BY, fam(sk.family), by)
     elseif sk.code == "SUPPLIED_BY_EXPIRING" then
         return string.format(L.S_SUPPLIED_BY_EXPIRING, fam(sk.family), by, ns.FormatTime(sk.remaining))
-    elseif sk.code == "ASSIGNED_SUPPLIED" then return string.format(L.S_ASSIGNED_SUPPLIED, fam(sk.family), by)
-    elseif sk.code == "PLANNED_BY" then return string.format(L.S_PLANNED_BY, fam(sk.family), by)
+    elseif sk.code == "ASSIGNED_SUPPLIED" then
+        return string.format(L.S_ASSIGNED_SUPPLIED, fam(sk.family), by)
+    elseif sk.code == "PLANNED_BY" then
+        return string.format(L.S_PLANNED_BY, fam(sk.family), by)
     end
     return string.format(L["S_" .. sk.code], fam(sk.family))
 end
@@ -58,7 +60,7 @@ local function thresholdText(eff)
     return string.format(L.THRESHOLDS, ns.FormatTime(eff.refresh), ns.FormatTime(eff.warn))
 end
 
----------------------------------------------------------------- tooltips
+-- tooltips
 local function memberTooltip(owner, m)
     if not m then return end
     local d = ns.decisions[m.guid]
@@ -121,10 +123,9 @@ local function mainTooltip(owner)
     GameTooltip:Show()
 end
 
----------------------------------------------------------------- attention glow
--- A pulsing border around the window plus an action-button style glow on Smart Bless,
--- shown while someone is missing your blessing or one is due for a refresh. Purely
--- cosmetic textures (no secure attributes), so it is safe to toggle at any time.
+-- attention glow
+-- pulsing border plus a glow on Smart Bless while someone is missing a blessing or needs a refresh
+-- only textures, so it's fine to toggle in combat too
 local function pulse(region, from, to, dur)
     if not region.CreateAnimationGroup then return nil end
     local ag = region:CreateAnimationGroup()
@@ -180,16 +181,23 @@ function UI.UpdateGlow(sum)
     local due = ns.prepared ~= nil or sum.warn
     local on = ns.db.glow and not C.InCombat() and (missing or due)
     if on and UI.glow.SetBackdropBorderColor then
-        if missing then UI.glow:SetBackdropBorderColor(1, 0.2, 0.1, 1)
-        else UI.glow:SetBackdropBorderColor(1, 0.8, 0.1, 1) end
-        if missing then UI.buttonGlow:SetVertexColor(1, 0.35, 0.2) else UI.buttonGlow:SetVertexColor(1, 0.85, 0.3) end
+        if missing then
+            UI.glow:SetBackdropBorderColor(1, 0.2, 0.1, 1)
+        else
+            UI.glow:SetBackdropBorderColor(1, 0.8, 0.1, 1)
+        end
+        if missing then
+            UI.buttonGlow:SetVertexColor(1, 0.35, 0.2)
+        else
+            UI.buttonGlow:SetVertexColor(1, 0.85, 0.3)
+        end
     end
     UI.glowing = on and true or false
     setPulse(UI.glow, on)
     setPulse(UI.buttonGlow, on and ns.prepared ~= nil)
 end
 
----------------------------------------------------------------- creation
+-- creation
 function UI.Create()
     if UI.frame then return end
     local db = ns.db
@@ -366,7 +374,7 @@ function UI.PrepareRows()
     if want ~= UI.layoutCount then UI.Layout() end
 end
 
----------------------------------------------------------------- update (text only)
+-- update (text only)
 function UI.Update()
     if not UI.frame then return end
     local now = GetTime()
@@ -391,7 +399,10 @@ function UI.Update()
         local txt = UI.ReasonText(d)
         if d and d.skipped and d.skipped[1] and (d.reason.code == "FALLBACK" or d.reason.code == "ASSIGNED" or d.reason.code == "PP_ASSIGNED") then
             for _, sk in ipairs(d.skipped) do
-                if sk.code:find("SUPPLIED") or sk.code == "PLANNED_BY" then txt = UI.SkipText(sk) break end
+                if sk.code:find("SUPPLIED") or sk.code == "PLANNED_BY" then
+                    txt = UI.SkipText(sk)
+                    break
+                end
             end
         end
         UI.reason:SetText(txt)
@@ -465,9 +476,13 @@ function UI.Update()
             if d then
                 famText = d.family and fam(d.family) or ""
                 if d.status == "CAST" then
-                    if d.castKind == "MISSING" then timer = COLORS.red .. L.ST_MISSING .. "|r"
-                    elseif d.castKind == "REPLACE" then timer = COLORS.gold .. "> " .. fam(d.family) .. "|r"
-                    else timer = COLORS.orange .. ns.FormatTime(m.mine and m.mine.expirationTime and (m.mine.expirationTime - now)) .. "|r" end
+                    if d.castKind == "MISSING" then
+                        timer = COLORS.red .. L.ST_MISSING .. "|r"
+                    elseif d.castKind == "REPLACE" then
+                        timer = COLORS.gold .. "> " .. fam(d.family) .. "|r"
+                    else
+                        timer = COLORS.orange .. ns.FormatTime(m.mine and m.mine.expirationTime and (m.mine.expirationTime - now)) .. "|r"
+                    end
                     local blk = ns.blocks[m.guid]
                     if blk then timer = COLORS.grey .. UI.BlockText(blk) .. "|r" end
                 elseif d.status == "HEALTHY" then
@@ -486,14 +501,16 @@ function UI.Update()
     end
 end
 
----------------------------------------------------------------- right-click menu
--- Uses the modern MenuUtil API (present in the 12.x engine Forever runs on). Settings
--- changes are plain saved-variable writes, so this is safe in combat too; protected
--- re-preparation happens on the next out-of-combat refresh.
+-- right-click menu
+-- uses MenuUtil (the 12.x engine has it). settings are plain saved variables so this is fine in combat, the button gets
+-- prepared again on the next refresh out of combat
 function UI.OpenMemberMenu(row)
     local m = row.member and R.members[row.member]
     if not m then return end
-    if not (MenuUtil and MenuUtil.CreateContextMenu) then ns.Print(L.MENU_UNAVAILABLE) return end
+    if not (MenuUtil and MenuUtil.CreateContextMenu) then
+        ns.Print(L.MENU_UNAVAILABLE)
+        return
+    end
     local name = m.name
     local function opt(key)
         local pl = ns.db.players[name]
@@ -520,12 +537,15 @@ function UI.OpenMemberMenu(row)
             function() return opt("exclude") == true end,
             function() ns.SetPlayerOption(name, "exclude", not opt("exclude") or nil) end)
     end)
-    if not ok then ns.Debug("menu error", err) ns.Print(L.MENU_UNAVAILABLE) end
+    if not ok then
+        ns.Debug("menu error", err)
+        ns.Print(L.MENU_UNAVAILABLE)
+    end
 end
 
----------------------------------------------------------------- visibility
--- db.hidden: hidden by the user. db.autoHide: also hidden while UI.idle (nothing to cast).
--- UI.peek: the user opened the window while it was auto-hidden; lasts until the next blessing is due.
+-- visibility
+-- db.hidden: hidden by the user. db.autoHide: also hidden while UI.idle (nothing to cast)
+-- UI.peek: opened by hand while auto-hidden, lasts until the next blessing is due
 function UI.WantShown()
     if ns.db.hidden then return false end
     return not (ns.db.autoHide and UI.idle and not UI.peek)

@@ -1,5 +1,5 @@
--- Buff-o-Matic: orchestration. Event-driven refresh, decision pass, scheduling, secure
--- preparation, cast tracking and alert state. One modest 1 s ticker drives timers/range.
+-- ties it together: refresh on events, decide, schedule, prepare the button, track casts, alerts
+-- one 1 s ticker for timers and range, the rest runs on events
 local ADDON, ns = ...
 local L, C, B = ns.L, ns.Compat, ns.Blessings
 local E, S, CS, G, Pr, T = ns.Engine, ns.Scheduler, ns.CastState, ns.Greater, ns.Prepare, ns.Thresholds
@@ -13,7 +13,7 @@ ns.prepared = nil
 ns.alert = { active = false, last = 0 }
 ns.enabled = false
 
----------------------------------------------------------------- spells
+-- spells
 ns.spells = { known = {}, greaterKnown = {} }
 
 function ns.ScanSpells()
@@ -21,11 +21,17 @@ function ns.ScanSpells()
     for fam, f in pairs(B.FAMILIES) do
         for i = #f.single, 1, -1 do
             local id = f.single[i]
-            if C.IsKnown(id) then known[fam] = { id = id, name = C.SpellName(id) } break end
+            if C.IsKnown(id) then
+                known[fam] = { id = id, name = C.SpellName(id) }
+                break
+            end
         end
         for i = #f.greater, 1, -1 do
             local id = f.greater[i]
-            if C.IsKnown(id) then gk[fam] = { id = id, name = C.SpellName(id) } break end
+            if C.IsKnown(id) then
+                gk[fam] = { id = id, name = C.SpellName(id) }
+                break
+            end
         end
     end
     ns.spells = { known = known, greaterKnown = gk }
@@ -43,7 +49,7 @@ function ns.SetPlayerOption(name, key, value)
     ns.RequestRefresh(true)
 end
 
----------------------------------------------------------------- castability
+-- castability
 local function castability(m, spellID)
     local unit = m.unit
     if R.unitToGUID[unit] ~= m.guid or C.UnitGUID(unit) ~= m.guid then return false, "GONE" end
@@ -59,7 +65,7 @@ local function castability(m, spellID)
     return true
 end
 
----------------------------------------------------------------- refresh
+-- refresh
 local auraDirty = {}
 local pendingTimer, pendingRoster = false, false
 
@@ -196,7 +202,7 @@ function ns.Refresh(rosterChanged)
     end
 end
 
----------------------------------------------------------------- summary / alerts
+-- summary / alerts
 -- Shortest remaining among MY assigned maintenance blessings only.
 function ns.Summary(now)
     local sum = { missing = {}, uncertain = 0, others = {} }
@@ -256,7 +262,7 @@ function ns.UpdateAlert(now)
     end
 end
 
----------------------------------------------------------------- click + cast events
+-- click + cast events
 function ns.OnMainPreClick(button)
     if C.InCombat() then return end
     local a = ns.prepared
@@ -287,13 +293,16 @@ end)
 local function onFail(_, _, castGUID)
     if C.IsSecret(castGUID) then return end
     local a = CS.OnFailed(ns.cast, ns.sched, castGUID, GetTime(), ns.db)
-    if a then ns.Debug("failed", a.family, a.guid) ns.RequestRefresh() end
+    if a then
+        ns.Debug("failed", a.family, a.guid)
+        ns.RequestRefresh()
+    end
 end
 ns.OnPlayerUnit("UNIT_SPELLCAST_FAILED", onFail)
 ns.OnPlayerUnit("UNIT_SPELLCAST_FAILED_QUIET", onFail)
 ns.OnPlayerUnit("UNIT_SPELLCAST_INTERRUPTED", onFail)
 
----------------------------------------------------------------- lifecycle
+-- lifecycle
 ns.On("ADDON_LOADED", function(_, name)
     if name ~= ADDON then return end
     BuffOMaticDB = ns.Settings.Merge(BuffOMaticDB)
@@ -337,8 +346,15 @@ ns.On("PLAYER_REGEN_DISABLED", function()
         ns.UI.Update()
     end
 end)
-ns.On("SPELLS_CHANGED", function() if ns.enabled then ns.ScanSpells() ns.RequestRefresh() end end)
-ns.On("BAG_UPDATE_DELAYED", function() if ns.enabled then ns.RequestRefresh() end end)
+ns.On("SPELLS_CHANGED", function()
+    if ns.enabled then
+        ns.ScanSpells()
+        ns.RequestRefresh()
+    end
+end)
+ns.On("BAG_UPDATE_DELAYED", function()
+    if ns.enabled then ns.RequestRefresh() end
+end)
 ns.On("UNIT_AURA", function(_, unit)
     if not ns.enabled or C.IsSecret(unit) then return end
     if R.unitToGUID[unit] then

@@ -1,13 +1,10 @@
--- Buff-o-Matic: deterministic, fair round-robin scheduler keyed by GUID. Pure.
---
+-- picks who's next, round-robin by GUID. no WoW API
 -- order:  array of { guid, castable = bool, block = code|nil } in roster order
 -- decisions: [guid] = decision (from Engine)
 -- state:  { cursorGUID, cursorIndex, pending = {[guid]={family,untilTime}},
 --           backoff = {[guid]=untilTime} }
---
--- Select scans the roster ONCE, starting just after the last successfully buffed GUID.
--- If that GUID left the group, it resumes from the cursor's last numeric position so
--- ordering stays fair. Uncastable members are skipped (not chosen, cursor untouched).
+-- goes through the roster once, starting after the last one buffed. if they left the group it goes on from their old
+-- position, so nobody gets skipped. members I can't cast on are passed over without moving the cursor
 local _, ns = ...
 local S = {}
 ns.Scheduler = S
@@ -58,6 +55,9 @@ end
 function S.OnSuccess(state, guid, order)
     state.cursorGUID = guid
     for i = 1, #order do
-        if order[i].guid == guid then state.cursorIndex = i break end
+        if order[i].guid == guid then
+            state.cursorIndex = i
+            break
+        end
     end
 end

@@ -1,5 +1,5 @@
--- Buff-o-Matic: reads group members' helpful auras via C_UnitAuras and normalizes them
--- (AuraModel). Results are cached per GUID and only re-read on UNIT_AURA / roster changes.
+-- reads group members' helpful auras via C_UnitAuras and cleans them up (AuraModel)
+-- cached per GUID, only read again on UNIT_AURA / roster changes
 local _, ns = ...
 local Au = {}
 ns.Auras = Au
@@ -54,8 +54,8 @@ function Au.ReadEntries(unit)
     return entries
 end
 
--- Read + cache. In combat a failed/secret read keeps the previous snapshot (marked stale)
--- instead of pretending the buffs vanished.
+-- read + cache. a failed or secret read in combat keeps the old snapshot (marked stale), or it would look like all the
+-- buffs vanished
 function Au.Update(unit, guid)
     if not guid then return end
     local entries, why = Au.ReadEntries(unit)

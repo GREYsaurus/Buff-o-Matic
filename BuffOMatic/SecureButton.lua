@@ -1,15 +1,11 @@
--- Buff-o-Matic: secure action buttons.
---
--- Main "Smart Bless" button:
---   * SecureActionButtonTemplate with type="spell", spell=<name>, unit=<token>. The game
---     executes the cast; addon Lua never casts.
---   * Attributes are written only out of combat (Prepare.Apply refuses in combat).
---   * A secure state driver clears type/spell/unit the moment combat starts, so a stale
---     prepared action can never fire in combat (aura data is secret there anyway).
---   * PreClick (out of combat only) re-validates that the unit token still belongs to the
---     prepared GUID and re-prepares if the party reordered. It never runs in combat.
---   * useOnKeyDown=false + "LeftButtonUp": exactly one secure action per physical click
---     (the modern client's ActionButtonUseKeyDown CVar would otherwise act on key down).
+-- the secure buttons. the game does the cast, addon Lua never does
+-- main "Smart Bless" button:
+--   SecureActionButtonTemplate with type="spell", spell=<name>, unit=<token>
+--   attributes only get written out of combat (Prepare.Apply refuses otherwise)
+--   a secure state driver clears type/spell/unit when combat starts, so an old action can't fire in there
+--   PreClick (out of combat only) checks the unit token is still the same GUID, and prepares again if the party moved
+--   useOnKeyDown=false + "LeftButtonUp" = one action per click. without it the client's ActionButtonUseKeyDown CVar makes
+--   it act on key down
 local _, ns = ...
 local SB = {}
 ns.SecureButton = SB
@@ -34,9 +30,8 @@ function SB.CreateMain(parent)
     return b
 end
 
--- Optional per-member manual buttons (setting "memberButtons"). Prepared out of combat with
--- that member's intended blessing; they keep working in combat as plain manual buttons
--- bound to a unit token (no smart selection in combat).
+-- optional button per member ("memberButtons"), with that member's blessing. set up out of combat, still works in combat
+-- as a plain button for that unit token, just without smart selection
 function SB.CreateRow(parent, i)
     local b = CreateFrame("Button", "BuffOMaticRow" .. i, parent, "SecureActionButtonTemplate")
     -- Left click = optional secure cast (type1 only); right click = settings menu.

@@ -1,13 +1,9 @@
--- Buff-o-Matic: cast-attempt state machine. Pure; events are fed in by CastTracker.lua.
---
--- Lifecycle of one physical click:
---   OnClick(prepared)        -> attempt recorded (NOT a success)
---   OnSent(spellID, castGUID) -> attempt bound to the castGUID if the spell's family matches
---   OnSucceeded(castGUID)    -> success: pending + grace for every affected GUID; caller
---                               advances the scheduler cursor
---   OnFailed(castGUID)       -> failure: no advance; repeated failures -> temporary backoff
---   ExpireAttempt            -> a click that never produced UNIT_SPELLCAST_SENT counts as a
---                               failure attempt (out of range, no mana, GCD, ...)
+-- tracks one click from button press to buff. no WoW API, the events get passed in
+--   OnClick(prepared)         attempt recorded, not a success yet
+--   OnSent(spellID, castGUID) attempt tied to the castGUID if the spell's family matches
+--   OnSucceeded(castGUID)     success: pending + grace for every affected GUID, the caller moves the scheduler on
+--   OnFailed(castGUID)        no moving on. failing again and again gives a temporary backoff
+--   ExpireAttempt             a click that never got UNIT_SPELLCAST_SENT counts as failed (out of range, no mana, GCD)
 local _, ns = ...
 local C = {}
 ns.CastState = C
@@ -78,7 +74,10 @@ end
 -- Aura confirmation clears pending early.
 function C.OnAuraConfirmed(sched, guid, family)
     local p = sched.pending[guid]
-    if p and p.family == family then sched.pending[guid] = nil return true end
+    if p and p.family == family then
+        sched.pending[guid] = nil
+        return true
+    end
     return false
 end
 

@@ -5,7 +5,7 @@ local PP, R = ns.PPSync, ns.Roster
 
 ns.pp = PP.New()
 
----------------------------------------------------------------- PallyPower (listen only)
+-- PallyPower (listen only)
 local function registerPrefix()
     if C_ChatInfo and C_ChatInfo.RegisterAddonMessagePrefix then
         pcall(C_ChatInfo.RegisterAddonMessagePrefix, PP.PREFIX)
@@ -96,7 +96,7 @@ ns.On("GROUP_JOINED", function() C_Timer.After(3, function() ns.RequestPallyPowe
 ns.On("PLAYER_ENTERING_WORLD", function() C_Timer.After(5, function() ns.RequestPallyPower() end) end)
 ns.On("GROUP_LEFT", function() ns.pp = PP.New() end)
 
----------------------------------------------------------------- ready check nudge
+-- ready check nudge
 function ns.ReadyCheckNudge()
     if not ns.enabled or not ns.db.readyCheck then return end
     local sum = ns.summary

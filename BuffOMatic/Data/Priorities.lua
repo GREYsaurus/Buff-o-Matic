@@ -1,28 +1,19 @@
--- Buff-o-Matic: default, editable blessing priorities for WoW Forever.
--- Pure data. Override in game with /bfm classprio, /bfm prio, /bfm assign (see README).
---
--- These are JUDGMENT CALLS, not verified mechanics. What is verified (RESEARCH.md):
+-- default blessing priorities. change them in game with /bfm classprio, /bfm prio, /bfm assign (see README)
+-- these are my judgment calls, not verified. what is verified (RESEARCH.md):
 --   Kings  = +10% all stats (Forever: trained at 20, 60 min)
 --   Might  = +133 attack power at max rank (Forever value, 60 min)
 --   Wisdom = 40 mana per 5 sec at max rank (Forever value, 60 min)
---   One blessing per paladin per target; different paladins' blessings stack.
---
--- Reasoning behind the defaults:
---   * Kings first whenever the role is unknown: it helps every class and role, so it is
---     the least likely to be a wrong guess.
---   * Physical damage roles (rogue, DPS warrior, ret/enhancement) put Might first,
---     following long-standing Classic convention. Kings is a close second; reasonable
---     players disagree, which is why this table is editable.
---   * Healers put Wisdom first (mana sustain), then Kings.
---   * Pure casters never get Might (attack power does nothing for their spells).
---   * Hunters: in Classic, Might adds melee AP only, not ranged AP. Unverified for
---     Forever, so Might is listed last for hunters.
---   * Tanks: Kings first (stamina/armor via stats), then Might for threat. Paladin tanks
---     also want Wisdom (mana-based tanking).
---   * Wisdom is filtered out automatically for classes without mana, even if listed.
---   * No Forever blessing reduces threat (Salvation was removed), so the "never give a
---     tank threat reduction" rule is enforced by the engine's threatReducing flag, ready
---     for any future family.
+--   one blessing per paladin per target, different paladins' blessings stack
+-- why these defaults:
+--   Kings first when the role is unknown, it helps everyone so it's the safest guess
+--   physical damage (rogue, DPS warrior, ret/enhancement): Might first, the usual Classic way. Kings is close behind
+--   healers: Wisdom, then Kings
+--   pure casters never get Might
+--   hunters: Might only adds melee AP in Classic. not checked on Forever, so it's last
+--   tanks: Kings, then Might for threat. paladin tanks also want Wisdom
+--   Wisdom gets filtered out for classes without mana, even if it's listed
+--   nothing on Forever lowers threat right now (Salvation is gone). the engine's threatReducing flag is there in case one
+--   comes back, so a tank never gets it
 local _, ns = ...
 local P = {}
 ns.Priorities = P
@@ -79,9 +70,9 @@ local function copy(list)
     return out
 end
 
--- Resolve the ranked list for a class/role.
--- classRoleOverrides: optional { [CLASS] = { [ROLE] = list } } from saved settings.
--- Returns list, sourceCode ("CLASS_ROLE_OVERRIDE" | "DEFAULT" | "FALLBACK").
+-- the ranked list for a class/role
+-- classRoleOverrides: optional { [CLASS] = { [ROLE] = list } } from the saved settings
+-- gives list, sourceCode ("CLASS_ROLE_OVERRIDE" | "DEFAULT" | "FALLBACK")
 function P.Resolve(class, role, classRoleOverrides)
     role = role or "NONE"
     local o = classRoleOverrides and class and classRoleOverrides[class]

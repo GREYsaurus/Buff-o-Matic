@@ -11,14 +11,23 @@ local function changed() ns.RequestRefresh(true) end
 
 -- key -> side effect after the value changes
 local EFFECTS = {
-    showMembers = function() ns.UI.Layout() changed() end,
+    showMembers = function()
+        ns.UI.Layout()
+        changed()
+    end,
     showOthers = changed, includeSelf = changed, sticky = changed, raid = changed,
     greaterMode = changed, memberButtons = changed, glow = changed,
-    autoHide = function() ns.UI.peek = nil changed() end,
-    pallyPowerSync = function() changed() if ns.db.pallyPowerSync then ns.RequestPallyPower(true) end end,
+    autoHide = function()
+        ns.UI.peek = nil
+        changed()
+    end,
+    pallyPowerSync = function()
+        changed()
+        if ns.db.pallyPowerSync then ns.RequestPallyPower(true) end
+    end,
 }
 
----------------------------------------------------------------- widgets
+-- widgets
 local function header(parent, text, y)
     local fs = parent:CreateFontString(nil, "ARTWORK", "GameFontNormal")
     fs:SetPoint("TOPLEFT", 16, y)
@@ -58,8 +67,14 @@ local function number(parent, label, y, get, set)
     end
     eb:SetScript("OnEnterPressed", commit)
     eb:SetScript("OnEditFocusLost", commit)
-    eb:SetScript("OnEscapePressed", function(self) self.Refresh() self:ClearFocus() end)
-    eb.Refresh = function() eb:SetText(tostring(get())) eb:SetCursorPosition(0) end
+    eb:SetScript("OnEscapePressed", function(self)
+        self.Refresh()
+        self:ClearFocus()
+    end)
+    eb.Refresh = function()
+        eb:SetText(tostring(get()))
+        eb:SetCursorPosition(0)
+    end
     O.widgets[#O.widgets + 1] = eb
     return y - 26
 end
@@ -73,7 +88,7 @@ end
 
 local function round(v, step) return math.floor(v / step + 0.5) * step end
 
----------------------------------------------------------------- panel
+-- panel
 function O.Build()
     if O.panel then return O.panel end
     O.widgets = {}
@@ -108,11 +123,26 @@ function O.Build()
 
     y = header(p, L.OPT_TIMING, y - 6)
     y = number(p, L.OPT_refresh, y, function() return round(ns.db.refreshThreshold / 60, 0.5) end,
-        function(v) if v > 0 and v <= 60 then ns.db.refreshThreshold = math.floor(v * 60 + 0.5) changed() end end)
+        function(v)
+            if v > 0 and v <= 60 then
+                ns.db.refreshThreshold = math.floor(v * 60 + 0.5)
+                changed()
+            end
+        end)
     y = number(p, L.OPT_warn, y, function() return round(ns.db.warnThreshold / 60, 0.5) end,
-        function(v) if v > 0 and v <= 60 then ns.db.warnThreshold = math.floor(v * 60 + 0.5) changed() end end)
+        function(v)
+            if v > 0 and v <= 60 then
+                ns.db.warnThreshold = math.floor(v * 60 + 0.5)
+                changed()
+            end
+        end)
     y = number(p, L.OPT_grace, y, function() return ns.db.graceSeconds end,
-        function(v) if v >= 0 and v <= 300 then ns.db.graceSeconds = v changed() end end)
+        function(v)
+            if v >= 0 and v <= 300 then
+                ns.db.graceSeconds = v
+                changed()
+            end
+        end)
 
     y = header(p, L.OPT_ALERTS, y - 6)
     for _, k in ipairs({ "glow", "sound", "chatAlerts", "readyCheck" }) do y = checkbox(p, L["OPT_" .. k], y, opt(k)) end
@@ -121,7 +151,10 @@ function O.Build()
     y = checkbox(p, L.OPT_shown, y, function() return not ns.db.hidden end, function(v) ns.UI.SetShown(v) end)
     for _, k in ipairs({ "autoHide", "locked", "showMembers", "showOthers", "memberButtons" }) do y = checkbox(p, L["OPT_" .. k], y, opt(k)) end
     y = checkbox(p, L.OPT_minimap, y, function() return not ns.db.minimap.hide end,
-        function(v) ns.db.minimap.hide = not v O.UpdateMinimap() end)
+        function(v)
+            ns.db.minimap.hide = not v
+            O.UpdateMinimap()
+        end)
     y = number(p, L.OPT_scale, y, function() return ns.db.scale or 1 end, function(v)
         if v >= 0.5 and v <= 2 then
             ns.db.scale = v
@@ -169,7 +202,7 @@ function O.Open()
     ns.Print(L.OPT_UNAVAILABLE)
 end
 
----------------------------------------------------------------- minimap button (lib-free)
+-- minimap button (lib-free)
 local function tooltip(owner)
     GameTooltip:SetOwner(owner, "ANCHOR_LEFT")
     GameTooltip:AddLine(L.TITLE)
@@ -180,7 +213,11 @@ local function tooltip(owner)
 end
 
 local function onClick(button)
-    if button == "RightButton" then O.Open() else ns.UI.Toggle() end
+    if button == "RightButton" then
+        O.Open()
+    else
+        ns.UI.Toggle()
+    end
 end
 
 local function placeMinimap()
@@ -231,7 +268,7 @@ function O.UpdateMinimap()
     if O.minimap then O.minimap:SetShown(not ns.db.minimap.hide) end
 end
 
----------------------------------------------------------------- addon compartment
+-- addon compartment
 -- Registered at runtime (not via the TOC) so the entry only exists on paladins.
 function O.RegisterCompartment()
     if O.compartment or not (AddonCompartmentFrame and AddonCompartmentFrame.RegisterAddon) then return end
@@ -240,7 +277,9 @@ function O.RegisterCompartment()
         icon = ICON,
         notCheckable = true,
         func = function(_, input) onClick(type(input) == "table" and input.buttonName or "LeftButton") end,
-        funcOnEnter = function(btn) if btn then tooltip(btn) end end,
+        funcOnEnter = function(btn)
+            if btn then tooltip(btn) end
+        end,
         funcOnLeave = function() GameTooltip:Hide() end,
     }
     pcall(AddonCompartmentFrame.RegisterAddon, AddonCompartmentFrame, O.compartment)

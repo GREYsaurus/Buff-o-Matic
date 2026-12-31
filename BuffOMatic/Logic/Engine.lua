@@ -1,7 +1,5 @@
--- Buff-o-Matic: pure blessing decision engine. No WoW API calls.
---
+-- decides who needs which blessing. no WoW API
 -- E.Decide(member, ctx) -> decision
---
 -- member = {
 --   guid, name, class, role ("TANK"|"HEALER"|"DAMAGER"|"NONE"),
 --   mine = aura|nil,            -- MY blessing on them (one per paladin)
@@ -14,7 +12,6 @@
 -- }
 -- ctx = { now, settings, known = { [FAM]=true }, lastCast = { [guid] = {family,time} },
 --         classRoleOverrides = table|nil }
---
 -- decision = {
 --   status = "CAST" | "HEALTHY" | "SKIP" | "UNKNOWN",
 --   family, castKind = "MISSING"|"REFRESH"|"REPLACE", reason = {code=...},
@@ -30,7 +27,9 @@ local P = ns.Priorities
 local A = ns.AuraModel
 
 local function contains(list, v)
-    for i = 1, #list do if list[i] == v then return true end end
+    for i = 1, #list do
+        if list[i] == v then return true end
+    end
     return false
 end
 
@@ -148,7 +147,10 @@ function E.Decide(member, ctx)
         intended = candidates[1]
         code = "BEST"
         for _, sk in ipairs(d.skipped) do
-            if sk.code == "SUPPLIED_BY" or sk.code == "SUPPLIED_BY_EXPIRING" or sk.code == "PLANNED_BY" then code = "FALLBACK" break end
+            if sk.code == "SUPPLIED_BY" or sk.code == "SUPPLIED_BY_EXPIRING" or sk.code == "PLANNED_BY" then
+                code = "FALLBACK"
+                break
+            end
         end
     end
 

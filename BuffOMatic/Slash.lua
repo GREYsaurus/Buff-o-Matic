@@ -113,67 +113,127 @@ local function handler(msg)
     msg = msg or ""
     local cmd, rest = msg:match("^%s*(%S*)%s*(.-)%s*$")
     cmd = (cmd or ""):lower()
-    if not ns.enabled then p(L.NOT_PALADIN) return end
+    if not ns.enabled then
+        p(L.NOT_PALADIN)
+        return
+    end
 
     if cmd == "" or cmd == "help" then
         for _, line in ipairs(HELP) do p(line) end
-    elseif cmd == "show" then ns.UI.SetShown(true)
-    elseif cmd == "hide" then ns.UI.SetShown(false)
-    elseif cmd == "lock" then db.locked = true p("locked")
-    elseif cmd == "unlock" then db.locked = false p("unlocked (drag the window)")
+    elseif cmd == "show" then
+        ns.UI.SetShown(true)
+    elseif cmd == "hide" then
+        ns.UI.SetShown(false)
+    elseif cmd == "lock" then
+        db.locked = true
+        p("locked")
+    elseif cmd == "unlock" then
+        db.locked = false
+        p("unlocked (drag the window)")
     elseif cmd == "scale" then
         local v = tonumber(rest)
         if v and v >= 0.5 and v <= 2 then
             db.scale = v
             ns.RunOOC("scale", function() ns.UI.frame:SetScale(v) end)
         end
-    elseif cmd == "self" then db.includeSelf = onoff(rest, db.includeSelf) p("include self: " .. tostring(db.includeSelf)) changed()
-    elseif cmd == "raid" then db.raid = onoff(rest, db.raid) p("whole raid: " .. tostring(db.raid)) changed()
-    elseif cmd == "greater" then db.greaterMode = onoff(rest, db.greaterMode) p("greater mode: " .. tostring(db.greaterMode)) changed()
-    elseif cmd == "sticky" then db.sticky = onoff(rest, db.sticky) p("sticky: " .. tostring(db.sticky)) changed()
-    elseif cmd == "sound" then db.sound = onoff(rest, db.sound) p("sound: " .. tostring(db.sound))
-    elseif cmd == "chat" then db.chatAlerts = onoff(rest, db.chatAlerts) p("chat alerts: " .. tostring(db.chatAlerts))
-    elseif cmd == "others" then db.showOthers = onoff(rest, db.showOthers) changed()
-    elseif cmd == "members" then db.showMembers = onoff(rest, db.showMembers) ns.UI.Layout() changed()
-    elseif cmd == "buttons" then db.memberButtons = onoff(rest, db.memberButtons) p("member buttons: " .. tostring(db.memberButtons)) changed()
+    elseif cmd == "self" then
+        db.includeSelf = onoff(rest, db.includeSelf)
+        p("include self: " .. tostring(db.includeSelf))
+        changed()
+    elseif cmd == "raid" then
+        db.raid = onoff(rest, db.raid)
+        p("whole raid: " .. tostring(db.raid))
+        changed()
+    elseif cmd == "greater" then
+        db.greaterMode = onoff(rest, db.greaterMode)
+        p("greater mode: " .. tostring(db.greaterMode))
+        changed()
+    elseif cmd == "sticky" then
+        db.sticky = onoff(rest, db.sticky)
+        p("sticky: " .. tostring(db.sticky))
+        changed()
+    elseif cmd == "sound" then
+        db.sound = onoff(rest, db.sound)
+        p("sound: " .. tostring(db.sound))
+    elseif cmd == "chat" then
+        db.chatAlerts = onoff(rest, db.chatAlerts)
+        p("chat alerts: " .. tostring(db.chatAlerts))
+    elseif cmd == "others" then
+        db.showOthers = onoff(rest, db.showOthers)
+        changed()
+    elseif cmd == "members" then
+        db.showMembers = onoff(rest, db.showMembers)
+        ns.UI.Layout()
+        changed()
+    elseif cmd == "buttons" then
+        db.memberButtons = onoff(rest, db.memberButtons)
+        p("member buttons: " .. tostring(db.memberButtons))
+        changed()
     elseif cmd == "refresh" or cmd == "warn" then
         local v = tonumber(rest)
-        if not v or v <= 0 then p("usage: /bfm " .. cmd .. " <minutes>") return end
+        if not v or v <= 0 then
+            p("usage: /bfm " .. cmd .. " <minutes>")
+            return
+        end
         db[cmd == "refresh" and "refreshThreshold" or "warnThreshold"] = math.floor(v * 60 + 0.5)
-        p(cmd .. " threshold: " .. ns.FormatTime(v * 60)) changed()
+        p(cmd .. " threshold: " .. ns.FormatTime(v * 60))
+        changed()
     elseif cmd == "grace" then
         local v = tonumber(rest)
-        if v and v >= 0 then db.graceSeconds = v p("grace: " .. v .. "s") changed() end
+        if v and v >= 0 then
+            db.graceSeconds = v
+            p("grace: " .. v .. "s")
+            changed()
+        end
     elseif cmd == "shortpct" or cmd == "shortwarnpct" then
         local v = tonumber(rest)
-        if v and v > 0 and v < 1 then db[cmd == "shortpct" and "shortRefreshPct" or "shortWarnPct"] = v p(cmd .. " = " .. v) changed() end
+        if v and v > 0 and v < 1 then
+            db[cmd == "shortpct" and "shortRefreshPct" or "shortWarnPct"] = v
+            p(cmd .. " = " .. v)
+            changed()
+        end
     elseif cmd == "assign" or cmd == "role" or cmd == "prio" or cmd == "exclude" then
         local name, val = splitLast(rest)
-        if not name or name == "" then p("usage: /bfm " .. cmd .. " <name> <value>") return end
+        if not name or name == "" then
+            p("usage: /bfm " .. cmd .. " <name> <value>")
+            return
+        end
         name = resolveName(name)
         local pl = ns.Settings.Player(name, true)
         val = val:lower()
         if cmd == "assign" then
-            if val == "auto" or val == "none" then pl.assigned = nil
+            if val == "auto" or val == "none" then
+                pl.assigned = nil
             else
                 local f = FAMILY_ALIASES[val]
-                if not f then p("unknown blessing: " .. val) return end
+                if not f then
+                    p("unknown blessing: " .. val)
+                    return
+                end
                 pl.assigned = f
             end
             p(name .. " assigned: " .. tostring(pl.assigned or "auto"))
         elseif cmd == "role" then
-            if val == "auto" then pl.role = nil
+            if val == "auto" then
+                pl.role = nil
             else
                 local r = ROLE_ALIASES[val]
-                if not r then p("unknown role: " .. val) return end
+                if not r then
+                    p("unknown role: " .. val)
+                    return
+                end
                 pl.role = r
             end
             p(name .. " role: " .. tostring(pl.role or "auto"))
         elseif cmd == "prio" then
-            if val == "auto" then pl.priority = nil
+            if val == "auto" then
+                pl.priority = nil
             else
                 local list, bad = parseFamilies(val)
-                if not list then p("unknown blessing: " .. bad) return end
+                if not list then
+                    p("unknown blessing: " .. bad)
+                    return
+                end
                 pl.priority = list
             end
             p(name .. " priority: " .. (pl.priority and table.concat(pl.priority, " > ") or "auto"))
@@ -184,7 +244,10 @@ local function handler(msg)
         changed()
     elseif cmd == "classprio" then
         local class, role, list = rest:match("^(%S+)%s+(%S+)%s*(.*)$")
-        if not class then p("usage: /bfm classprio <CLASS> <ROLE> <kings,might,...|default>") return end
+        if not class then
+            p("usage: /bfm classprio <CLASS> <ROLE> <kings,might,...|default>")
+            return
+        end
         class, role = class:upper(), role:upper()
         if role == "DPS" then role = "DAMAGER" end
         db.classRole[class] = db.classRole[class] or {}
@@ -192,37 +255,54 @@ local function handler(msg)
             db.classRole[class][role] = nil
         else
             local fams, bad = parseFamilies(list)
-            if not fams then p("unknown blessing: " .. bad) return end
+            if not fams then
+                p("unknown blessing: " .. bad)
+                return
+            end
             db.classRole[class][role] = fams
         end
         p(class .. " " .. role .. ": " .. table.concat((P.Resolve(class, role, db.classRole)), " > "))
         changed()
-    elseif cmd == "table" then printTables()
+    elseif cmd == "table" then
+        printTables()
     elseif cmd == "reset" then
         ns.UI.ResetPosition()
         ns.sched = ns.Scheduler.NewState()
         ns.cast = ns.CastState.New()
-        p("position and rotation state reset") changed()
+        p("position and rotation state reset")
+        changed()
     elseif cmd == "resetall" then
-        if rest ~= "confirm" then p("type /bfm resetall confirm to reset ALL settings and assignments") return end
+        if rest ~= "confirm" then
+            p("type /bfm resetall confirm to reset ALL settings and assignments")
+            return
+        end
         BuffOMaticDB = ns.Settings.Fresh()
         ns.db = BuffOMaticDB
         ns.UI.ResetPosition()
-        p("all settings reset") changed()
-    elseif cmd == "options" or cmd == "config" then ns.Options.Open()
+        p("all settings reset")
+        changed()
+    elseif cmd == "options" or cmd == "config" then
+        ns.Options.Open()
     elseif cmd == "minimap" then
         db.minimap.hide = not onoff(rest, not db.minimap.hide)
         ns.Options.UpdateMinimap()
         p("minimap button: " .. tostring(not db.minimap.hide))
-    elseif cmd == "glow" then db.glow = onoff(rest, db.glow) p("window glow: " .. tostring(db.glow)) changed()
+    elseif cmd == "glow" then
+        db.glow = onoff(rest, db.glow)
+        p("window glow: " .. tostring(db.glow))
+        changed()
     elseif cmd == "autohide" then
         db.autoHide = onoff(rest, db.autoHide)
         ns.UI.peek = nil
-        p("hide when there is nothing to cast: " .. tostring(db.autoHide)) changed()
-    elseif cmd == "readycheck" then db.readyCheck = onoff(rest, db.readyCheck) p("ready check reminder: " .. tostring(db.readyCheck))
+        p("hide when there is nothing to cast: " .. tostring(db.autoHide))
+        changed()
+    elseif cmd == "readycheck" then
+        db.readyCheck = onoff(rest, db.readyCheck)
+        p("ready check reminder: " .. tostring(db.readyCheck))
     elseif cmd == "pallypower" then
         db.pallyPowerSync = onoff(rest, db.pallyPowerSync)
-        p("PallyPower sync: " .. tostring(db.pallyPowerSync)) changed()
+        p("PallyPower sync: " .. tostring(db.pallyPowerSync))
+        changed()
         if db.pallyPowerSync then ns.RequestPallyPower(true) end
     elseif cmd == "pp" then
         ns.RequestPallyPower(true)
@@ -234,17 +314,26 @@ local function handler(msg)
                 if f then parts[#parts + 1] = class:sub(1, 1) .. class:sub(2):lower() .. "=" .. ns.FamilyName(f) end
             end
             table.sort(parts)
-            if #parts > 0 then any = true p(pally .. ": " .. table.concat(parts, ", ")) end
+            if #parts > 0 then
+                any = true
+                p(pally .. ": " .. table.concat(parts, ", "))
+            end
         end
         for pally, targets in pairs(ns.pp.normal) do
             for t, b in pairs(targets) do
                 local f = ns.PPSync.BLESSING_FAMILY[b]
-                if f then any = true p(pally .. ": " .. t .. "=" .. ns.FamilyName(f)) end
+                if f then
+                    any = true
+                    p(pally .. ": " .. t .. "=" .. ns.FamilyName(f))
+                end
             end
         end
         if not any then p("no PallyPower plans received (asked the group again)") end
-    elseif cmd == "debug" then db.debug = onoff(rest, db.debug) p("debug: " .. tostring(db.debug))
-    elseif cmd == "diag" then diag()
+    elseif cmd == "debug" then
+        db.debug = onoff(rest, db.debug)
+        p("debug: " .. tostring(db.debug))
+    elseif cmd == "diag" then
+        diag()
     else
         p("unknown command; /bfm help")
     end

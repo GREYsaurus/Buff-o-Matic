@@ -1,7 +1,5 @@
--- Buff-o-Matic: group roster (GUID-keyed), roles and manual assignments.
--- Pets are never included. In a raid, all members are tracked (Greater Blessing safety
--- needs the whole raid), but the click rotation is limited to your subgroup unless the
--- "raid" option is on.
+-- the group by GUID, with roles and manual assignments. no pets
+-- a raid tracks everyone (Greater safety needs that), but clicks only go through my subgroup unless "raid" is on
 local _, ns = ...
 local R = {}
 ns.Roster = R
@@ -55,8 +53,11 @@ function R.Rebuild()
                 m.role, m.roleSource = groupRole, "GROUP"
             else
                 local spec = isSelf and C.PlayerSpecRole()
-                if spec then m.role, m.roleSource = spec, "SPEC"
-                else m.role, m.roleSource = "NONE", "NONE" end
+                if spec then
+                    m.role, m.roleSource = spec, "SPEC"
+                else
+                    m.role, m.roleSource = "NONE", "NONE"
+                end
             end
             members[guid] = m
             unitToGUID[unit] = guid

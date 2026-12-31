@@ -1,14 +1,11 @@
--- Buff-o-Matic: normalize raw aura entries into per-member blessing coverage. Pure.
---
--- Input entries (produced by Auras.lua from C_UnitAuras, after secret-value guards):
+-- turns raw aura entries into what each member is covered by. no WoW API
+-- in (from Auras.lua, already checked for secret values):
 --   { spellId = number|nil, casterKind = "me"|"other"|"unknown", casterName = string|nil,
 --     expirationTime = number|nil, duration = number|nil, unreadable = bool }
--- Output coverage:
+-- out:
 --   { mine = auraOrNil, others = { [FAMILY] = aura }, unreadable = bool }
--- where aura = { family, rank, greater, casterKind, casterName, expirationTime, duration }
---
--- Normal and Greater spells of a family map to the SAME family key, so Greater coverage
--- counts as coverage of that family (they are one buff slot per caster on Forever/Classic).
+--   aura = { family, rank, greater, casterKind, casterName, expirationTime, duration }
+-- normal and Greater of a family share one key, they're one buff slot per caster
 local _, ns = ...
 local A = {}
 ns.AuraModel = A

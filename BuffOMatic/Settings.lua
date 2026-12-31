@@ -71,6 +71,9 @@ function St.Player(name, create)
     local db = ns.db
     if not db or not name then return nil end
     local p = db.players[name]
-    if not p and create then p = {} db.players[name] = p end
+    if not p and create then
+        p = {}
+        db.players[name] = p
+    end
     return p
 end

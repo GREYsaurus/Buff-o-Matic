@@ -1,11 +1,8 @@
--- Buff-o-Matic: version/API compatibility layer for the WoW Forever client (modern 12.x engine).
---
--- Forever facts this relies on (RESEARCH.md):
---   * C_UnitAuras / C_Spell / C_SpellBook / C_Item namespaces exist; the legacy globals
---     UnitAura, UnitBuff, GetSpellInfo, GetItemCount do NOT.
---   * "Secret values": in combat/encounters/instances many returns may be opaque. Tainted
---     code errors on comparison/arithmetic/boolean tests of a secret, so every value from
---     a restricted API is checked with issecretvalue() BEFORE it is compared or tested.
+-- API differences on the WoW Forever client (modern 12.x engine), more in RESEARCH.md
+--   C_UnitAuras / C_Spell / C_SpellBook / C_Item exist, the old globals UnitAura, UnitBuff, GetSpellInfo and
+--   GetItemCount don't
+--   in combat / encounters / instances a return can be "secret", and comparing, testing or doing maths on one is an
+--   error. so issecretvalue() comes first, always
 local _, ns = ...
 local C = {}
 ns.Compat = C
@@ -70,9 +67,8 @@ function C.UnitRole(unit)
     return "NONE"
 end
 
--- Role of the player's active talent spec, if this client exposes specializations.
--- Returns "TANK" | "HEALER" | "DAMAGER" | nil. Every call is guarded: Forever's spec
--- support is not documented, so absence simply means "no spec role".
+-- role of my active talent spec: "TANK" | "HEALER" | "DAMAGER" | nil. Forever's spec support isn't documented, so every
+-- call is guarded and nothing found just means no spec role
 function C.PlayerSpecRole()
     local idx
     if C_SpecializationInfo and C_SpecializationInfo.GetSpecialization then

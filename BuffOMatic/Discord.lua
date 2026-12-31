@@ -1,8 +1,6 @@
--- Buff-o-Matic: "Join our Discord", the Grey's Addons server's invite link, ready to copy.
---
--- The game can't open a web page and addons can't write to the clipboard, so the link is shown
--- selected in an edit box: Ctrl+C copies it. It opens only from the button in the options panel:
--- nothing about the Discord ever opens or prints by itself.
+-- "Join our Discord", the invite link ready to copy
+-- addons can't open a web page or write to the clipboard, so the link sits selected in an edit box for Ctrl+C
+-- only opens from the button in the options panel, never by itself
 local _, ns = ...
 
 local DS = {}
@@ -39,7 +37,8 @@ local function Border(f, r, g, b, a)
                          { "TOPLEFT", "BOTTOMLEFT", 1, nil }, { "TOPRIGHT", "BOTTOMRIGHT", 1, nil } }) do
         local t = f:CreateTexture(nil, "BORDER")
         t:SetColorTexture(r, g, b, a or 1)
-        t:SetPoint(e[1]); t:SetPoint(e[2])
+        t:SetPoint(e[1])
+        t:SetPoint(e[2])
         if e[3] then t:SetWidth(e[3]) end
         if e[4] then t:SetHeight(e[4]) end
     end
@@ -134,7 +133,10 @@ local function Create()
     edit:SetScript("OnEnterPressed", function() f:Hide() end)
     -- the link stays as written: typing is undone
     edit:SetScript("OnTextChanged", function(self, user)
-        if user then self:SetText(ns.DISCORD); self:HighlightText() end
+        if user then
+            self:SetText(ns.DISCORD)
+            self:HighlightText()
+        end
     end)
     edit:SetScript("OnEditFocusGained", function(self) self:HighlightText() end)
     edit:SetScript("OnMouseUp", function(self) self:HighlightText() end)
