@@ -279,6 +279,8 @@ local function handler(msg)
         BuffOMaticDB = ns.Settings.Fresh()
         ns.db = BuffOMaticDB
         ns.UI.ResetPosition()
+        ns.RunOOC("scale", function() ns.UI.frame:SetScale(ns.db.scale or 1) end)
+        ns.Options.UpdateMinimap()
         p("all settings reset")
         changed()
     elseif cmd == "options" or cmd == "config" then

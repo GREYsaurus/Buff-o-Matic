@@ -30,12 +30,9 @@ function Au.ReadEntries(unit)
                 if C.IsSecret(src) then
                     e.casterKind = "unknown"
                 elseif src == nil then
-                    local fromMe = a.isFromPlayerOrPlayerPet
-                    if not C.IsSecret(fromMe) and fromMe == true then
-                        e.casterKind = "me"
-                    else
-                        e.casterKind = "other" -- caster not in a referencable unit (outside group)
-                    end
+                    -- someone outside my group, mine always say "player"
+                    -- careful: isFromPlayerOrPlayerPet is true for any player's buff, not just mine
+                    e.casterKind = "other"
                 elseif C.SafeBool(UnitIsUnit, false, src, "player") then
                     e.casterKind = "me"
                 else

@@ -541,7 +541,9 @@ end
 
 -- db.hidden: hidden by the user. db.autoHide: also hidden while there's nothing to cast
 -- UI.peek: opened by hand while auto-hidden, lasts until the next blessing is due
+-- UI.flashShown: a ready check shows a hidden window for a few seconds
 function UI.WantShown()
+    if UI.flashShown then return true end
     if ns.db.hidden then return false end
     return not (ns.db.autoHide and UI.idle and not UI.peek)
 end
@@ -574,6 +576,7 @@ end
 function UI.SetShown(show)
     if not UI.frame then return end
     ns.db.hidden = not show
+    UI.flashShown = nil
     UI.peek = show and UI.idle or nil
     UI.ApplyVisibility()
 end
@@ -601,7 +604,10 @@ function UI.Flash()
     local f = UI.frame
     if not f or not f.SetBackdropBorderColor then return end
     if UI.flashTicker then UI.flashTicker:Cancel() end
-    if ns.db.hidden then UI.SetShown(true) end
+    if ns.db.hidden then
+        UI.flashShown = true
+        UI.ApplyVisibility()
+    end
     local n = 0
     local ticker
     ticker = C_Timer.NewTicker(0.25, function()
@@ -610,6 +616,10 @@ function UI.Flash()
             f:SetBackdropBorderColor(0.85, 0.7, 0.2, 0.9)
             ticker:Cancel()
             if UI.flashTicker == ticker then UI.flashTicker = nil end
+            if UI.flashShown then
+                UI.flashShown = nil
+                UI.ApplyVisibility()
+            end
         elseif n % 2 == 1 then
             f:SetBackdropBorderColor(1, 0.25, 0.1, 1)
         else

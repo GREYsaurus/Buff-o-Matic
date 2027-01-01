@@ -77,7 +77,7 @@ Buff-o-Matic listens to PallyPower's addon messages but never sends its own plan
 
 - **Sticky ownership:** if your blessing on someone is healthy and still useful, it stays even when a higher-priority family frees up (for example, another paladin's Kings expires). Re-evaluation happens only when your blessing is missing or due for refresh. This stops oscillation, and an expiring blessing from another paladin is never treated as permission to take over.
 - **Unknown caster** (secret `sourceUnit`) or **unreadable auras:** the member is marked *uncertain* and never auto-buffed. **Unknown remaining time** on your own blessing counts as healthy-but-unknown, neither missing nor infinite.
-- **`sourceUnit == nil`** with `isFromPlayerOrPlayerPet ~= true` is treated as another paladin outside your group. Your own blessings always resolve to `"player"`.
+- **`sourceUnit == nil`** is treated as another paladin outside your group. `isFromPlayerOrPlayerPet` doesn't help here, it's `true` for a buff from any player. Your own blessings always resolve to `"player"`.
 - **Failures:** a click that never produces `UNIT_SPELLCAST_SENT` within 1 second, or a cast that reports FAILED or INTERRUPTED, counts as a failure. Two failures in a row put that member on a 10-second backoff. The cursor advances only on `UNIT_SPELLCAST_SUCCEEDED` matched by castGUID.
 - **Priorities:** see `BuffOMatic/Data/Priorities.lua` and the README. They are explicitly opinions.
 

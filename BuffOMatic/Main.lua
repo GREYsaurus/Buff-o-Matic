@@ -209,7 +209,9 @@ function ns.Summary(now)
     for _, m in ipairs(R.order) do
         local d = ns.decisions[m.guid]
         if d then
-            if d.status == "CAST" and d.castKind == "MISSING" then sum.missing[#sum.missing + 1] = m end
+            -- nothing I can do for someone offline, so don't nag about them
+            local offline = ns.blocks[m.guid] == "OFFLINE"
+            if d.status == "CAST" and d.castKind == "MISSING" and not offline then sum.missing[#sum.missing + 1] = m end
             if d.status == "UNKNOWN" or d.timerUnknown then sum.uncertain = sum.uncertain + 1 end
             if d.assignedCoverage and d.remaining then
                 local rem = m.mine.expirationTime - now

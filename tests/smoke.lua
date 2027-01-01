@@ -197,7 +197,7 @@ C_UnitAuras = {
         local a = u.auras[i]
         if not a then return nil end
         return { spellId = a.spellId, sourceUnit = a.sourceUnit, expirationTime = a.expirationTime,
-            duration = a.duration, isFromPlayerOrPlayerPet = a.sourceUnit == "player" }
+            duration = a.duration, isFromPlayerOrPlayerPet = true } -- true for any player's buff, like in the game
     end,
 }
 C_Spell = {
@@ -710,12 +710,51 @@ do
     fire("UNIT_AURA", "party2", {})
     advance(1.2)
     check(not f.shown, "/bfm hide wins over auto-hide")
+    -- a ready check shows it for a few seconds and leaves my choice alone
+    fire("READY_CHECK", "Oren Dawnshield", 30)
+    advance(0.5)
+    check(f.shown and ns.db.hidden, "a ready check shows a hidden window, still saved as hidden")
+    advance(6)
+    check(not f.shown and ns.db.hidden, "and it goes away again")
     slash("show")
+    -- offline: nothing to cast, so no nagging
+    world.units.party2.connected = false
+    fire("GROUP_ROSTER_UPDATE")
+    advance(1.2)
+    check(#ns.summary.missing == 0 and not f.shown, "someone offline doesn't keep the window open")
+    world.units.party2.connected = nil
+    -- a blessing from a paladin who isn't in the group (the game gives no unit for them)
+    world.units.party2.auras = { { spellId = 20217, sourceUnit = nil, expirationTime = clock + 3000, duration = 3600 } }
+    fire("GROUP_ROSTER_UPDATE")
+    advance(1.2)
+    local covered
+    for _, m in pairs(ns.Roster.members) do
+        if m.unit == "party2" then covered = m end
+    end
+    check(covered and covered.mine == nil and covered.others.KINGS, "an outsider's blessing isn't mine")
     slash("autohide off")
     for unit, a in pairs(saved) do world.units[unit].auras = a end
     fire("GROUP_ROSTER_UPDATE")
     advance(1.2)
     check(f.shown, "/bfm autohide off keeps the window open")
+end
+
+-- resetall applies at once
+do
+    local saved = BuffOMaticDB
+    ns.db.scale = 1.5
+    ns.db.minimap.hide = true
+    local scale
+    local setScale = ns.UI.frame.SetScale
+    ns.UI.frame.SetScale = function(self, v) scale = v end
+    ns.Options.UpdateMinimap()
+    slash("resetall confirm")
+    advance(0.5)
+    check(scale == 1 and namedFrames.BuffOMaticMinimapButton.shown, "resetall resets the size and brings the minimap button back")
+    ns.UI.frame.SetScale = setScale
+    BuffOMaticDB, ns.db = saved, saved
+    ns.db.scale, ns.db.minimap.hide = 1, false
+    advance(1.2)
 end
 
 -- 15) PallyPower coordination (read-only).
